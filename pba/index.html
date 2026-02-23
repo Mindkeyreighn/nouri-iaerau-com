@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="description" content="Perfection Basin Advertising: layered instability signals, regime detection, and telemetry inside the NOURI–IAERAU OS." />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOURI–IAERAU | PBA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@300;400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --black:#060810; --deep:#0a0d18; --card:#0f1322; --panel:#131828;
+  --bone:#dce8ff; --cream:#eef4ff;
+  --blue:#3b82f6; --blue-b:#60a5fa; --blue-dim:rgba(59,130,246,.3);
+  --cyan:#06b6d4; --signal:#22d3ee;
+  --green:#22c55e; --red:#ef4444; --yellow:#f59e0b; --purple:#a855f7;
+  --body-text:rgba(220,232,255,0.90);
+  --muted:rgba(220,232,255,0.60);
+  --faint:rgba(220,232,255,0.36);
+  --grid:rgba(59,130,246,0.065);
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--black);color:var(--bone);font-family:"Syne",sans-serif;font-weight:400;overflow-x:hidden;cursor:none}
+body::before{content:"";position:fixed;inset:0;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:56px 56px;pointer-events:none;z-index:0}
+
+#cur{position:fixed;width:6px;height:6px;background:var(--cyan);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);mix-blend-mode:screen}
+#cur-r{position:fixed;width:26px;height:26px;border:1px solid rgba(6,182,212,.4);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:all .15s}
+
+/* ══ HERO ══ */
+.hero{position:relative;z-index:1;min-height:100vh;display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center;padding:5.5rem 5rem;max-width:1400px;margin:0 auto}
+@media(max-width:960px){.hero{grid-template-columns:1fr;padding:4rem 2rem;gap:3rem}}
+
+.hero-overline{font-family:"DM Mono",monospace;font-size:.75rem;letter-spacing:.55em;color:var(--cyan);text-transform:uppercase;margin-bottom:.9rem;display:flex;align-items:center;gap:.75rem;opacity:0;animation:up 1s ease .05s forwards}
+.hero-overline::before{content:"";width:22px;height:1px;background:var(--cyan)}
+
+/* FIX: audience anchoring sub-label */
+.hero-audience{font-family:"DM Mono",monospace;font-size:.72rem;letter-spacing:.25em;color:var(--blue-b);text-transform:uppercase;margin-bottom:1rem;opacity:0;animation:up 1s ease .12s forwards}
+
+.hero-headline{font-family:"DM Serif Display",serif;font-size:clamp(2.8rem,5vw,5rem);line-height:.93;margin-bottom:1.1rem;opacity:0;animation:up 1s ease .2s forwards}
+.hero-headline .hl{color:var(--cyan);font-style:italic}
+
+/* FIX: added clarifier sub-line */
+.hero-clarifier{font-family:"Syne",sans-serif;font-size:clamp(.9rem,1.4vw,1rem);color:var(--muted);letter-spacing:.05em;margin-bottom:1.1rem;opacity:0;animation:up 1s ease .28s forwards}
+
+.hero-outcome{font-family:"DM Mono",monospace;font-size:clamp(.78rem,1.2vw,.9rem);color:var(--blue-b);line-height:1.7;padding:.85rem 1.1rem;border-left:2px solid var(--cyan);background:rgba(6,182,212,.06);margin-bottom:1.3rem;opacity:0;animation:up 1s ease .35s forwards}
+
+/* FIX: pain statements — operator language */
+.pain-block{display:flex;flex-direction:column;gap:.5rem;margin-bottom:1.75rem;opacity:0;animation:up 1s ease .44s forwards}
+.pain-item{display:flex;align-items:flex-start;gap:.75rem;font-size:.92rem;color:var(--body-text);line-height:1.5}
+.pain-item .p-x{color:#f87171;font-weight:700;flex-shrink:0;font-size:.85rem;margin-top:.1rem}
+.pain-divider{font-family:"DM Mono",monospace;font-size:.6rem;letter-spacing:.25em;color:var(--faint);text-transform:uppercase;padding:.4rem 0;border-top:1px solid rgba(255,255,255,.06)}
+
+.who-list{list-style:none;display:flex;flex-direction:column;gap:.5rem;margin-bottom:1.75rem;opacity:0;animation:up 1s ease .52s forwards}
+.who-list li{display:flex;align-items:center;gap:.75rem;font-size:.88rem;color:var(--body-text)}
+.who-list li::before{content:"✓";color:var(--cyan);font-weight:700;flex-shrink:0;font-size:.82rem}
+
+.ctas{opacity:0;animation:up 1s ease .62s forwards;display:flex;flex-direction:column;gap:.65rem;max-width:480px}
+.btn-primary{display:block;font-family:"Syne",sans-serif;font-weight:700;font-size:.78rem;letter-spacing:.18em;text-transform:uppercase;padding:1.05rem 2rem;background:linear-gradient(135deg,var(--blue),var(--cyan));color:var(--black);text-decoration:none;text-align:center;transition:all .25s;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%)}
+.btn-primary:hover{box-shadow:0 0 35px rgba(59,130,246,.45);transform:translateY(-2px)}
+.cta-trust{font-family:"DM Mono",monospace;font-size:.65rem;letter-spacing:.14em;color:var(--faint);text-transform:uppercase;text-align:center}
+.cta-trust span{color:rgba(6,182,212,.5)}
+/* FIX: OS secondary note */
+.cta-os-note{font-family:"DM Mono",monospace;font-size:.62rem;letter-spacing:.12em;color:rgba(6,182,212,.35);text-transform:uppercase;text-align:center}
+
+/* ══ SIGNAL DEMO ══ */
+.signal-demo{position:relative;background:var(--panel);border:1px solid rgba(59,130,246,.22);opacity:0;animation:up 1s ease .42s forwards}
+.signal-demo::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--blue),var(--cyan),transparent)}
+
+.demo-top{padding:1.2rem 1.5rem;border-bottom:1px solid rgba(59,130,246,.1);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem}
+.demo-title{font-family:"DM Mono",monospace;font-size:.62rem;letter-spacing:.25em;color:var(--cyan);text-transform:uppercase}
+.regime-badge{font-family:"DM Mono",monospace;font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;padding:.28rem .8rem;display:flex;align-items:center;gap:.45rem}
+.regime-badge.stable{background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.35);color:#4ade80}
+.regime-badge.active{background:rgba(6,182,212,.1);border:1px solid rgba(6,182,212,.3);color:var(--cyan)}
+.regime-badge.oscillating{background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.3);color:#fbbf24}
+.regime-badge.collapse{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);color:#f87171}
+.regime-badge.recovery{background:rgba(168,85,247,.1);border:1px solid rgba(168,85,247,.3);color:#c084fc}
+.rdot{width:6px;height:6px;border-radius:50%;background:currentColor;animation:blink 1.6s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+
+.chart-wrap{padding:1.2rem 1.5rem .5rem}
+.chart-box{height:155px;position:relative;background:rgba(0,0,0,.35);border:1px solid rgba(59,130,246,.1)}
+.chart-box canvas{position:absolute;inset:0;width:100%!important;height:100%!important}
+.chart-lbl{position:absolute;top:.5rem;left:.75rem;font-family:"DM Mono",monospace;font-size:.5rem;letter-spacing:.18em;color:var(--faint);text-transform:uppercase}
+
+/* FIX: Signal definitions visible below chart */
+.signal-defs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.5rem;padding:0 1.5rem .75rem}
+.sig-def{background:rgba(0,0,0,.3);border:1px solid rgba(59,130,246,.1);padding:.6rem .75rem}
+.sig-def-lbl{font-family:"DM Mono",monospace;font-size:.5rem;letter-spacing:.18em;color:var(--faint);text-transform:uppercase;margin-bottom:.25rem}
+.sig-def-val{font-family:"DM Mono",monospace;font-size:.88rem;font-weight:500}
+.sig-def-val.pos{color:#4ade80}.sig-def-val.neg{color:#f87171}.sig-def-val.neu{color:var(--cyan)}
+.sig-def-explain{font-size:.65rem;color:var(--faint);line-height:1.4;margin-top:.2rem}
+
+.action-row{margin:0 1.5rem .9rem;padding:.9rem 1rem;background:rgba(34,197,94,.05);border:1px solid rgba(34,197,94,.18);display:flex;gap:.75rem;transition:all .4s}
+.act-icon{color:#4ade80;font-size:1rem;flex-shrink:0;margin-top:.08rem}
+.act-body{font-size:.78rem;line-height:1.6;color:var(--body-text)}
+.act-body strong{display:block;font-size:.62rem;letter-spacing:.15em;text-transform:uppercase;color:#4ade80;margin-bottom:.2rem}
+
+.demo-foot{padding:.7rem 1.5rem;border-top:1px solid rgba(59,130,246,.08);font-family:"DM Mono",monospace;font-size:.52rem;letter-spacing:.14em;color:var(--faint);text-transform:uppercase;text-align:center}
+
+/* RULE */
+.rule{width:100%;height:1px;background:linear-gradient(90deg,transparent,rgba(59,130,246,.22),transparent);position:relative;z-index:1}
+
+/* ══ PAIN SECTION (new — operator language) ══ */
+.s-pain{position:relative;z-index:1;background:var(--deep);padding:6rem 2rem}
+.s-pain::before,.s-pain::after{content:"";position:absolute;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(59,130,246,.2),transparent)}
+.s-pain::before{top:0}.s-pain::after{bottom:0}
+.pain-inner{max-width:900px;margin:0 auto;text-align:center}
+.s-eyebrow{font-family:"DM Mono",monospace;font-size:.72rem;letter-spacing:.45em;color:var(--cyan);text-transform:uppercase;margin-bottom:2rem;display:flex;align-items:center;gap:1rem}
+.s-eyebrow.center{justify-content:center}
+.s-eyebrow.center::before,.s-eyebrow.center::after{content:"";width:40px;height:1px;background:rgba(6,182,212,.3)}
+.s-eyebrow.left::after{content:"";width:50px;height:1px;background:rgba(6,182,212,.3)}
+.pain-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1.25rem;margin-top:2.5rem}
+@media(max-width:700px){.pain-grid{grid-template-columns:1fr}}
+.pain-card{background:rgba(239,68,68,.04);border:1px solid rgba(239,68,68,.18);padding:1.75rem;text-align:left;position:relative}
+.pain-card::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,rgba(239,68,68,.6),rgba(239,68,68,.1))}
+.pain-num{font-family:"DM Mono",monospace;font-size:1.8rem;font-weight:500;color:rgba(239,68,68,.18);line-height:1;margin-bottom:.5rem}
+.pain-title{font-family:"DM Serif Display",serif;font-size:1rem;color:#f87171;margin-bottom:.5rem}
+.pain-desc{font-size:.88rem;line-height:1.7;color:var(--body-text)}
+.pain-cta-line{margin-top:2.5rem;font-family:"DM Serif Display",serif;font-style:italic;font-size:1.4rem;color:var(--cyan)}
+
+/* ══ CONTRAST ══ */
+.s-contrast{position:relative;z-index:1;padding:7rem 2rem}
+.s-inner{max-width:1100px;margin:0 auto}
+.contrast-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}
+@media(max-width:700px){.contrast-grid{grid-template-columns:1fr}}
+.c-col{padding:2.5rem;border:1px solid;position:relative}
+.c-col.old{border-color:rgba(239,68,68,.18);background:rgba(239,68,68,.03)}
+.c-col.new{border-color:rgba(6,182,212,.22);background:rgba(6,182,212,.04)}
+.c-col-tag{position:absolute;top:-1px;left:1.5rem;font-family:"DM Mono",monospace;font-size:.58rem;letter-spacing:.22em;text-transform:uppercase;padding:.22rem .7rem;border:1px solid}
+.c-col.old .c-col-tag{background:rgba(239,68,68,.12);color:#f87171;border-color:rgba(239,68,68,.3)}
+.c-col.new .c-col-tag{background:rgba(6,182,212,.1);color:var(--cyan);border-color:rgba(6,182,212,.28)}
+.c-headline{font-family:"DM Serif Display",serif;font-size:1.3rem;margin:1.25rem 0 1.5rem}
+.c-col.old .c-headline{color:var(--muted)}
+.c-col.new .c-headline{color:var(--cream)}
+.c-list{list-style:none;display:flex;flex-direction:column;gap:.8rem}
+.c-list li{font-size:.9rem;line-height:1.65;color:var(--body-text);display:flex;align-items:flex-start;gap:.75rem;padding-bottom:.8rem;border-bottom:1px solid rgba(255,255,255,.05)}
+.c-list li:last-child{border-bottom:none;padding-bottom:0}
+.c-list li::before{flex-shrink:0;margin-top:.15rem;font-size:.8rem}
+.c-col.old .c-list li::before{content:"✗";color:#f87171}
+.c-col.new .c-list li::before{content:"◆";color:var(--cyan)}
+
+/* ══ HOW IT WORKS ══ */
+.s-how{background:var(--deep);padding:7rem 2rem;position:relative;z-index:1}
+.s-how::before,.s-how::after{content:"";position:absolute;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(59,130,246,.2),transparent)}
+.s-how::before{top:0}.s-how::after{bottom:0}
+.how-inner{max-width:1050px;margin:0 auto;text-align:center}
+.s-headline{font-family:"DM Serif Display",serif;font-size:clamp(2.5rem,5.5vw,5rem);line-height:.93;margin-bottom:3.5rem}
+.s-headline em{font-style:italic;color:var(--cyan)}
+
+/* FIX: pipeline schematic */
+.pipeline{display:flex;align-items:center;justify-content:center;gap:.5rem;margin-bottom:3.5rem;flex-wrap:wrap}
+.pipe-node{font-family:"DM Mono",monospace;font-size:.65rem;letter-spacing:.1em;text-transform:uppercase;padding:.5rem 1rem;border:1px solid rgba(59,130,246,.25);background:rgba(59,130,246,.06);color:var(--blue-b)}
+.pipe-node.highlight{border-color:rgba(6,182,212,.5);background:rgba(6,182,212,.1);color:var(--cyan)}
+.pipe-arrow{font-family:"DM Mono",monospace;font-size:.9rem;color:rgba(59,130,246,.35)}
+
+.how-steps{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:start;gap:1rem}
+@media(max-width:700px){.how-steps{grid-template-columns:1fr;gap:2rem}.how-arrow{display:none}}
+.how-step{background:var(--card);border:1px solid rgba(59,130,246,.15);padding:2rem 1.5rem;text-align:center;transition:all .3s;position:relative;overflow:hidden}
+.how-step::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--blue),var(--cyan));transform:scaleX(0);transform-origin:left;transition:transform .4s}
+.how-step:hover{border-color:rgba(6,182,212,.35)}
+.how-step:hover::before{transform:scaleX(1)}
+.step-n{font-family:"DM Mono",monospace;font-size:2rem;font-weight:500;color:rgba(59,130,246,.2);margin-bottom:.5rem}
+.step-title{font-family:"DM Serif Display",serif;font-size:1.1rem;color:var(--cream);margin-bottom:.5rem}
+.step-desc{font-size:.88rem;line-height:1.78;color:var(--body-text)}
+.step-outs{list-style:none;margin-top:.9rem;text-align:left;display:inline-block}
+.step-outs li{font-family:"DM Mono",monospace;font-size:.68rem;letter-spacing:.06em;color:rgba(6,182,212,.78);padding:.22rem 0;display:flex;align-items:center;gap:.5rem}
+.step-outs li::before{content:"→";color:var(--cyan)}
+.how-arrow{font-family:"DM Mono",monospace;font-size:1.2rem;color:rgba(59,130,246,.3);padding-top:3rem}
+
+/* ══ OUTPUTS ══ */
+.s-outputs{padding:7rem 2rem;position:relative;z-index:1}
+.outputs-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1.1rem;margin-top:3rem}
+@media(max-width:960px){.outputs-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.outputs-grid{grid-template-columns:1fr}}
+.out-card{background:var(--card);border:1px solid rgba(59,130,246,.15);padding:1.75rem;transition:all .25s;position:relative;overflow:hidden}
+.out-card::after{content:"";position:absolute;bottom:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--blue),var(--cyan));transform:scaleX(0);transform-origin:left;transition:transform .4s}
+.out-card:hover{border-color:rgba(6,182,212,.35)}
+.out-card:hover::after{transform:scaleX(1)}
+.out-icon{font-size:1.3rem;margin-bottom:.65rem;color:var(--cyan)}
+.out-title{font-family:"DM Serif Display",serif;font-size:1rem;color:var(--cream);margin-bottom:.4rem}
+.out-desc{font-size:.87rem;line-height:1.72;color:var(--body-text)}
+/* FIX: technical spec line for each output */
+.out-spec{margin-top:.7rem;font-family:"DM Mono",monospace;font-size:.6rem;letter-spacing:.12em;color:rgba(6,182,212,.55);text-transform:uppercase;padding-top:.6rem;border-top:1px solid rgba(59,130,246,.12)}
+.out-tag{display:inline-block;margin-top:.5rem;font-family:"DM Mono",monospace;font-size:.55rem;letter-spacing:.14em;color:var(--cyan);text-transform:uppercase;padding:.2rem .55rem;border:1px solid rgba(6,182,212,.22);background:rgba(6,182,212,.05)}
+
+/* ══ PROOF / SCREENSHOTS ══ */
+.s-proof{background:var(--deep);padding:7rem 2rem;position:relative;z-index:1}
+.s-proof::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(59,130,246,.2),transparent)}
+.proof-grid{max-width:1150px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:start}
+@media(max-width:900px){.proof-grid{grid-template-columns:1fr;gap:3rem}}
+.proof-copy h2{font-family:"DM Serif Display",serif;font-size:clamp(2rem,4vw,3.2rem);line-height:1;margin-bottom:1.25rem}
+.proof-copy h2 em{font-style:italic;color:var(--cyan)}
+.proof-copy p{font-size:1rem;line-height:1.92;color:var(--body-text);margin-bottom:1.5rem}
+/* FIX: large screenshots with callout labels */
+.proof-imgs{display:flex;flex-direction:column;gap:1.5rem}
+.proof-img-block{position:relative}
+.proof-img-block img{width:100%;display:block;border:1px solid rgba(59,130,246,.25);filter:brightness(1.05) contrast(1.02)}
+.proof-img-block::before{content:"";position:absolute;inset:0;box-shadow:0 0 50px rgba(59,130,246,.15) inset;pointer-events:none;z-index:1}
+/* Callout overlays */
+.callout{position:absolute;font-family:"DM Mono",monospace;font-size:.58rem;letter-spacing:.12em;text-transform:uppercase;padding:.25rem .65rem;border:1px solid;z-index:2;pointer-events:none}
+.callout.green{background:rgba(34,197,94,.15);border-color:rgba(34,197,94,.5);color:#4ade80}
+.callout.cyan{background:rgba(6,182,212,.15);border-color:rgba(6,182,212,.5);color:var(--cyan)}
+.callout.red{background:rgba(239,68,68,.15);border-color:rgba(239,68,68,.5);color:#f87171}
+.proof-caption{font-family:"DM Mono",monospace;font-size:.58rem;letter-spacing:.18em;color:var(--faint);text-transform:uppercase;margin-top:.6rem;text-align:center}
+
+/* ══ PHILOSOPHY ══ */
+.s-phil{padding:7rem 2rem;text-align:center;position:relative;z-index:1}
+.big-q{font-family:"DM Serif Display",serif;font-style:italic;font-size:clamp(1.5rem,3.2vw,2.5rem);line-height:1.5;color:var(--bone);max-width:820px;margin:0 auto 2rem}
+.big-q strong{font-style:normal;color:var(--cyan)}
+.q-attr{font-family:"DM Mono",monospace;font-size:.7rem;letter-spacing:.35em;color:rgba(6,182,212,.45);text-transform:uppercase}
+.sig-line{width:60px;height:1px;background:linear-gradient(90deg,var(--blue),var(--cyan));margin:2rem auto;box-shadow:0 0 8px rgba(6,182,212,.4)}
+
+/* ══ FINAL CTA ══ */
+.s-final{background:var(--deep);padding:9rem 2rem;text-align:center;position:relative;overflow:hidden;z-index:1}
+.s-final::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(59,130,246,.3),transparent)}
+.f-glow{position:absolute;bottom:-220px;left:50%;transform:translateX(-50%);width:900px;height:500px;background:radial-gradient(ellipse,rgba(59,130,246,.09) 0%,transparent 70%);pointer-events:none}
+.f-headline{font-family:"DM Serif Display",serif;font-size:clamp(2.5rem,6vw,5rem);line-height:.93;margin-bottom:1.5rem}
+.f-headline em{font-style:italic;color:var(--cyan)}
+.f-body{font-size:1rem;line-height:1.88;color:var(--body-text);max-width:540px;margin:0 auto 3rem}
+/* FIX: PBA primary, OS secondary in CTA */
+.f-os-note{font-family:"DM Mono",monospace;font-size:.65rem;letter-spacing:.15em;color:rgba(6,182,212,.35);text-transform:uppercase;margin-top:.6rem}
+.price-note{font-family:"DM Mono",monospace;font-size:.7rem;letter-spacing:.28em;color:rgba(6,182,212,.45);text-transform:uppercase;margin-top:.85rem}
+
+/* FOOTER */
+footer{padding:2.5rem 4rem;border-top:1px solid rgba(59,130,246,.1);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;position:relative;z-index:1}
+.f-brand{font-family:"DM Serif Display",serif;font-size:1rem;color:rgba(220,232,255,.22);letter-spacing:.08em}
+.f-links{display:flex;gap:2rem}
+.f-links a{font-family:"DM Mono",monospace;font-size:.65rem;letter-spacing:.18em;color:rgba(220,232,255,.25);text-decoration:none;text-transform:uppercase;transition:color .2s}
+.f-links a:hover{color:var(--cyan)}
+
+.rv{opacity:0;transform:translateY(30px);transition:opacity .85s ease,transform .85s ease}
+.rv.vis{opacity:1;transform:translateY(0)}
+.d1{transition-delay:.1s}.d2{transition-delay:.2s}.d3{transition-delay:.3s}
+@keyframes up{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:translateY(0)}}
+</style>
+<link rel="canonical" href="https://nouri-iaerau.com/pba/" />
+
+<style id="nia-hub-style">
+:root{
+  --nia-bg:#05070d;
+  --nia-text:#dce3f0;
+  --nia-muted:#7f8ba3;
+  --nia-card:#0c1320;
+  --nia-border:#16223a;
+  --nia-accent:#6be28c;
+  --nia-accent2:#59b8ff;
+  --nia-shadow: 0 10px 30px rgba(0,0,0,.35);
+  --nia-radius: 18px;
+}
+.nia-topbar{
+  position:sticky;
+  top:0;
+  z-index:50;
+  backdrop-filter: blur(12px);
+  background: rgba(5,7,13,.72);
+  border-bottom: 1px solid var(--nia-border);
+}
+.nia-wrap{ width:min(1180px, 92%); margin:0 auto; }
+.nia-topbar-inner{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:14px 0; gap:14px;
+}
+.nia-brand{ display:flex; align-items:center; gap:12px; min-width:220px; text-decoration:none; color:var(--nia-text); }
+.nia-mark{
+  width:38px; height:38px; border-radius:12px;
+  border:1px solid var(--nia-border);
+  background:
+    radial-gradient(circle at 30% 30%, rgba(107,226,140,.45), transparent 55%),
+    radial-gradient(circle at 70% 70%, rgba(89,184,255,.35), transparent 55%),
+    linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.02));
+  box-shadow: var(--nia-shadow);
+}
+.nia-brand-title{ display:flex; flex-direction:column; line-height:1.1; }
+.nia-brand-title strong{ font-weight:650; letter-spacing:.4px; font-size:14px; }
+.nia-brand-title span{
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size:12px; color: var(--nia-muted); letter-spacing:.8px; text-transform: uppercase;
+}
+.nia-tabs{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; justify-content:center; flex:1; }
+.nia-tab{
+  display:inline-flex; align-items:center; gap:10px;
+  padding:10px 12px; border-radius:999px;
+  border:1px solid var(--nia-border);
+  background: rgba(12,19,32,.6);
+  color: var(--nia-text);
+  text-decoration:none;
+  font-size:13px; letter-spacing:.3px;
+  transition: transform .12s ease, border-color .12s ease, background .12s ease;
+}
+.nia-tab:hover{ transform: translateY(-1px); border-color: rgba(89,184,255,.55); background: rgba(12,19,32,.9); }
+.nia-tab[data-active="true"]{ border-color: rgba(107,226,140,.7); background: rgba(107,226,140,.12); }
+.nia-dot{ width:8px; height:8px; border-radius:999px; background: rgba(127,139,163,.8); }
+.nia-tab[data-active="true"] .nia-dot{ background: rgba(107,226,140,.95); }
+.nia-actions{ display:flex; align-items:center; gap:10px; min-width:240px; justify-content:flex-end; flex-wrap:wrap; }
+.nia-btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:10px;
+  padding:10px 14px; border-radius:999px;
+  text-decoration:none; font-weight:650; font-size:13px; letter-spacing:.2px;
+  border:1px solid var(--nia-border);
+  background: rgba(12,19,32,.85);
+  color: var(--nia-text);
+  transition: transform .12s ease, border-color .12s ease, background .12s ease;
+  white-space:nowrap;
+}
+.nia-btn:hover{ transform: translateY(-1px); border-color: rgba(107,226,140,.45); }
+.nia-btn.primary{ background: var(--nia-accent); color:#000; border-color: rgba(107,226,140,.8); }
+.nia-btn.primary:hover{ border-color: rgba(107,226,140,1); background:#7df0a0; }
+.nia-footer{
+  border-top:1px solid var(--nia-border);
+  margin-top: 64px;
+  padding: 28px 0 44px;
+  color: var(--nia-muted);
+  font-size: 13px;
+}
+.nia-footer a{ color: rgba(220,227,240,.9); text-decoration:none; border-bottom:1px solid rgba(220,227,240,.25); }
+.nia-footer a:hover{ border-bottom-color: rgba(107,226,140,.8); }
+@media (prefers-reduced-motion: reduce){
+  .nia-tab, .nia-btn{ transition:none !important; }
+  .nia-tab:hover, .nia-btn:hover{ transform:none !important; }
+}
+@media (max-width: 520px){
+  .nia-topbar-inner{ padding:12px 0; }
+  .nia-brand{ min-width:auto; }
+  .nia-actions{ min-width:auto; }
+}
+</style>
+
+</head>
+<body>
+<header class="nia-topbar">
+  <div class="nia-wrap nia-topbar-inner">
+    <a class="nia-brand" href="/" aria-label="NOURI–IAERAU marketing hub home">
+      <div class="nia-mark" aria-hidden="true"></div>
+      <div class="nia-brand-title">
+        <strong>NOURI–IAERAU</strong>
+        <span>.COM — Modules</span>
+      </div>
+    </a>
+    <nav class="nia-tabs" aria-label="Landing tabs">
+      <a class="nia-tab" href="/" data-tab="hub" data-active="false"><span class="nia-dot" aria-hidden="true"></span>Hub</a>
+      <a class="nia-tab" href="/brain/" data-tab="brain" data-active="false"><span class="nia-dot" aria-hidden="true"></span>Brain</a>
+      <a class="nia-tab" href="/pba/" data-tab="pba" data-active="true"><span class="nia-dot" aria-hidden="true"></span>PBA</a>
+      <a class="nia-tab" href="/bf-ew/" data-tab="bfew" data-active="false"><span class="nia-dot" aria-hidden="true"></span>BF‑EW Workshop</a>
+    </nav>
+    <div class="nia-actions">
+      <a class="nia-btn" href="https://nouri-iaerau.ai/auth/login?next=%2Fpricing&utm_source=com&utm_campaign=pba_nav" rel="noopener">Pricing</a>
+      <a class="nia-btn primary" href="https://nouri-iaerau.ai/?utm_source=com&utm_campaign=pba_nav" rel="noopener">Enter OS</a>
+    </div>
+  </div>
+</header>
+
+<div id="cur"></div><div id="cur-r"></div>
+
+<!-- ══ HERO ══ -->
+<div style="position:relative;z-index:1">
+<div class="hero">
+  <div>
+    <p class="hero-overline">PBA Module &nbsp;·&nbsp; NOURI-IAERAU OS</p>
+    <!-- FIX 1: Audience anchor line -->
+    <p class="hero-audience">For Performance Marketers · Media Buyers · Ecom Operators</p>
+
+    <h1 class="hero-headline">
+      Stop Reacting<br>to Metrics.<br><span class="hl">Start Modeling</span><br>Campaigns.
+    </h1>
+
+    <!-- FIX 2: Clarifier sub-line -->
+    <p class="hero-clarifier">A structural campaign modeling engine for Meta &amp; Google advertisers.</p>
+
+    <p class="hero-outcome">
+      Upload your ad CSV → PBA computes a stability scalar, classifies your exact regime, and delivers a bounded budget signal — before your spend reacts to noise.
+    </p>
+
+    <!-- FIX 3: Pain statements — operator language -->
+    <div class="pain-block">
+      <div class="pain-divider">Sound familiar?</div>
+      <div class="pain-item"><span class="p-x">✗</span>You scaled too early — the activation was a spike, not a basin lock.</div>
+      <div class="pain-item"><span class="p-x">✗</span>You killed the ad that was about to recover from oscillation.</div>
+      <div class="pain-item"><span class="p-x">✗</span>You held a dead campaign because the numbers hadn't caught up yet.</div>
+      <div class="pain-divider">PBA detects all three — before your budget pays the price.</div>
+    </div>
+
+    <ul class="who-list">
+      <li>Media buyers managing real Meta / Google budget</li>
+      <li>Ecom operators running direct response at scale</li>
+      <li>Funnel builders who need signal clarity, not more dashboards</li>
+      <li>Quant-minded operators who want structure, not gut calls</li>
+    </ul>
+
+    <div class="ctas">
+      <!-- FIX: PBA primary, OS secondary -->
+      <a href="https://nouri-iaerau.ai/auth/login?next=%2Fpricing&utm_source=com&utm_campaign=pba_cta" class="btn-primary" target="_blank" rel="noopener noreferrer">Start Modeling Campaigns — $29 / Month</a>
+      <p class="cta-trust">Instant access &nbsp;<span>·</span>&nbsp; Cancel anytime &nbsp;<span>·</span>&nbsp; Browser-based &nbsp;<span>·</span>&nbsp; No download</p>
+      <p class="cta-os-note">Includes full NOURI-IAERAU OS access · All modules included</p>
+    </div>
+  </div>
+
+  <!-- LIVE SIGNAL DEMO -->
+  <div class="signal-demo">
+    <div class="demo-top">
+      <span class="demo-title">Live PBA Output — Real Campaign Data</span>
+      <span class="regime-badge stable" id="rBadge"><span class="rdot"></span><span id="rText">STABLE</span></span>
+    </div>
+
+    <div class="chart-wrap">
+      <div class="chart-box">
+        <span class="chart-lbl">S_L Stability Scalar — 30 Periods</span>
+        <canvas id="slChart"></canvas>
+      </div>
+    </div>
+
+    <!-- FIX: Signal definitions with explanations -->
+    <div class="signal-defs">
+      <div class="sig-def">
+        <div class="sig-def-lbl">Regime</div>
+        <div class="sig-def-val pos" id="mReg">STABLE</div>
+        <div class="sig-def-explain">Campaign behavioral state. Drives all guidance signals.</div>
+      </div>
+      <div class="sig-def">
+        <div class="sig-def-lbl">ACTIVE % <span style="color:rgba(6,182,212,.4);font-size:.45rem">· periods above θ_on</span></div>
+        <div class="sig-def-val pos">33.0%</div>
+        <div class="sig-def-explain">% of periods S_L exceeded activation threshold. Window density.</div>
+      </div>
+      <div class="sig-def">
+        <div class="sig-def-lbl">S_L Range</div>
+        <div class="sig-def-val neu">−4.38 → 2.91</div>
+        <div class="sig-def-explain">PCA composite scalar bounds. Derived from all KPI dimensions.</div>
+      </div>
+    </div>
+
+    <div class="action-row" id="actionRow">
+      <span class="act-icon">◆</span>
+      <div class="act-body" id="actBody">
+        <strong>Budget Signal N_reco · Bounded: −1 to +1</strong>
+        Hold spend steady — minor adjustments only. Campaign is in stable basin. Maintain targeting width. D_reco: optimize creatives and landing page within current audience pool.
+      </div>
+    </div>
+
+    <div class="demo-foot">Real output · pba_ads_kpis_example.csv · PCA (PC1) + sign-lock + hysteresis</div>
+  </div>
+</div>
+</div>
+
+<div class="rule"></div>
+
+<!-- ══ PAIN SECTION — operator language ══ -->
+<section class="s-pain">
+  <div class="pain-inner rv">
+    <p class="s-eyebrow center">The Decisions That Cost You</p>
+    <div class="pain-grid">
+      <div class="pain-card">
+        <div class="pain-num">01</div>
+        <div class="pain-title">You Scaled Too Early</div>
+        <div class="pain-desc">The CPA looked good for 48 hours. You doubled budget. Then it collapsed. That wasn't a stable campaign — it was an activation spike without basin lock. PBA classifies the difference in real time.</div>
+      </div>
+      <div class="pain-card">
+        <div class="pain-num">02</div>
+        <div class="pain-title">You Killed the Recovery</div>
+        <div class="pain-desc">The ad's metrics dropped. You killed it. Three days later a similar creative blew up. That campaign was in oscillation — not collapse. Hysteresis gating would have held your position.</div>
+      </div>
+      <div class="pain-card">
+        <div class="pain-num">03</div>
+        <div class="pain-title">You Held a Dead Campaign</div>
+        <div class="pain-desc">The ROAS was still "okay." You kept the budget live. S_L had already entered collapse regime 5 days earlier. The number lagged the signal. PBA reads the signal — not the lag.</div>
+      </div>
+    </div>
+    <p class="pain-cta-line">Every one of these is a detectable regime state.</p>
+  </div>
+</section>
+
+<div class="rule"></div>
+
+<!-- ══ CONTRAST ══ -->
+<section class="s-contrast">
+  <div class="s-inner rv">
+    <p class="s-eyebrow left">Why PBA Exists</p>
+    <div class="contrast-grid">
+      <div class="c-col old">
+        <span class="c-col-tag">Every Other Ad Tool</span>
+        <h3 class="c-headline">Reacts to averages.<br>Always a step behind.</h3>
+        <ul class="c-list">
+          <li>Tracks CTR, CPC, CPA in rolling windows — no structural understanding of what is actually happening</li>
+          <li>Cannot distinguish regime collapse from temporary oscillation — you get the same alert for both</li>
+          <li>Budget decisions driven by short-term metric noise — reactive, emotional, expensive</li>
+          <li>No model of audience redistribution — just raw impression counts and click totals</li>
+          <li>You killed good ads and held dead ones. Both decisions cost real money.</li>
+        </ul>
+      </div>
+      <div class="c-col new">
+        <span class="c-col-tag">PBA — Perfection Basin Advertising</span>
+        <h3 class="c-headline">Models behavior.<br>Reads the state, not the noise.</h3>
+        <ul class="c-list">
+          <li>Computes instability scalar S_L(t) — PCA composite across all KPIs — the structural health of your campaign</li>
+          <li>Classifies your exact regime: Dormant / Activating / Stable / Oscillating / Collapse / Recovery</li>
+          <li>Hysteresis gating anchors budget decisions to state transitions — not metric dips or 3-day windows</li>
+          <li>Redistribution signal D_reco shows whether audience attention is deepening into core or fragmenting outward</li>
+          <li>You hold confident positions. You scale on signal. You stop paying for noise.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="rule"></div>
+
+<!-- ══ HOW IT WORKS ══ -->
+<section class="s-how">
+  <div class="how-inner rv">
+    <p class="s-eyebrow center">How It Works</p>
+    <h2 class="s-headline">Three Steps.<br><em>One Clear Decision.</em></h2>
+
+    <!-- FIX: Pipeline schematic -->
+    <div class="pipeline">
+      <div class="pipe-node">Raw Metrics CSV</div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-node highlight">PCA Projection</div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-node highlight">S_L Scalar</div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-node highlight">Regime Classification</div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-node">N_reco + D_reco</div>
+    </div>
+
+    <div class="how-steps">
+      <div class="how-step">
+        <div class="step-n">01</div>
+        <div class="step-title">Upload</div>
+        <div class="step-desc">Export your campaign CSV from Meta, Google, or any ad platform. PBA auto-detects spend, impressions, clicks, CTR, CPC, CPM, conversions, CVR, ROAS, and revenue. No mapping required in simple mode.</div>
+      </div>
+      <div class="how-arrow">→</div>
+      <div class="how-step">
+        <div class="step-n">02</div>
+        <div class="step-title">Compute</div>
+        <div class="step-desc">The engine runs PCA composite modeling across all KPIs, applies sign-lock constraints to prevent signal inversion, and uses hysteresis gating to classify your exact campaign regime and produce S_L(t).</div>
+      </div>
+      <div class="how-arrow">→</div>
+      <div class="how-step">
+        <div class="step-n">03</div>
+        <div class="step-title">Act</div>
+        <div class="step-desc">The Action Panel tells you exactly what your campaign needs. Not raw numbers — directional, bounded signals derived from regime state.</div>
+        <ul class="step-outs">
+          <li>Regime state classification</li>
+          <li>N_reco: budget signal (−1 to +1)</li>
+          <li>D_reco: targeting signal</li>
+          <li>Exportable JSON audit record</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="rule"></div>
+
+<!-- ══ OUTPUTS ══ -->
+<section class="s-outputs">
+  <div class="s-inner rv">
+    <p class="s-eyebrow left">What You Get</p>
+    <h2 class="s-headline">Six Outputs.<br><em>One Confident Move.</em></h2>
+    <div class="outputs-grid">
+      <div class="out-card">
+        <div class="out-icon">◈</div>
+        <div class="out-title">Regime Classification</div>
+        <div class="out-desc">Your campaign is always in one of six states. PBA names it: Dormant, Activating, Stable, Oscillating, Collapse, or Recovery. Stop guessing which one you're in.</div>
+        <div class="out-spec">Computed via hysteresis on S_L · θ_on = p75 · θ_off = p55</div>
+      </div>
+      <div class="out-card">
+        <div class="out-icon">◈</div>
+        <div class="out-title">Stability Scalar S_L(t)</div>
+        <div class="out-desc">A single composite signal derived from PCA across all your KPIs. Rising S_L means activating. Falling S_L means decaying. The direction tells you everything the averages hide.</div>
+        <div class="out-spec">PCA (PC1) weighted · sign-locked · bounded via clamp −1/+1</div>
+      </div>
+      <div class="out-card">
+        <div class="out-icon">◈</div>
+        <div class="out-title">Budget Signal N_reco</div>
+        <div class="out-desc">A bounded directional signal: scale, hold, or reduce. Derived from regime state — not from yesterday's CPA. Hysteresis prevents overreaction. Range: −1 (reduce) to +1 (scale).</div>
+        <div class="out-spec">Hysteresis-gated · bounded continuous · state-derived</div>
+      </div>
+      <div class="out-card">
+        <div class="out-icon">◈</div>
+        <div class="out-title">Redistribution Signal D_reco</div>
+        <div class="out-desc">Shows whether your audience is deepening into core engagement or diffusing outward. Positive D_reco: tighten targeting. Negative: broaden reach. Derived from redistribution slope, not click counts.</div>
+        <div class="out-spec">Redistribution analogue · dS derivative · audience concentration proxy</div>
+      </div>
+      <div class="out-card">
+        <div class="out-icon">◈</div>
+        <div class="out-title">ACTIVE Timeline</div>
+        <div class="out-desc">A visual history of every period your campaign was genuinely active versus dormant — computed via hysteresis on S_L, not platform-reported delivery windows. See the real activation pattern.</div>
+        <div class="out-spec">ACTIVE[t] = 1 when S_L ≥ θ_on · 0 when S_L ≤ θ_off · held by hysteresis</div>
+      </div>
+      <div class="out-card">
+        <div class="out-icon">◈</div>
+        <div class="out-title">Exportable JSON Record</div>
+        <div class="out-desc">Every PBA run exports a complete structured JSON — model parameters, PC1 weights, signal series, regime timeline, and both guidance signals. Full audit trail your team can verify or hand off.</div>
+        <div class="out-spec">Includes: feature columns, μ/σ, pc1_weights, S0, θ_on, θ_off, full series</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ UI PROOF ══ -->
+<section class="s-proof">
+  <div class="proof-grid rv">
+    <div class="proof-copy">
+      <p class="s-eyebrow left">The Module</p>
+      <h2>Inside <em>PBA</em></h2>
+      <p>Upload your CSV, select the Ads KPI preset, hit Compute. The Action Panel delivers your regime classification and both guidance signals immediately. Simple mode requires no configuration. Advanced mode exposes control window, sign-lock, and column mapping for power users and agencies.</p>
+      <p style="font-size:.9rem;color:var(--muted);line-height:1.8">All runs are logged to local history. Export JSON at any time. Save to persistent storage for multi-session tracking when connected.</p>
+      <a href="https://nouri-iaerau.ai/auth/login?next=%2Fpricing&utm_source=com&utm_campaign=pba_cta" class="btn-primary" target="_blank" rel="noopener noreferrer" style="max-width:360px;display:block;margin-top:1.5rem">Start Modeling — $29 / Month</a>
+      <p style="font-family:'DM Mono',monospace;font-size:.62rem;letter-spacing:.12em;color:rgba(6,182,212,.35);text-transform:uppercase;margin-top:.6rem">Includes full OS access · All modules</p>
+    </div>
+    <!-- FIX: Larger screenshots with callout overlays -->
+    <div class="proof-imgs">
+      <div class="proof-img-block">
+        <img src="/assets/pba/pba_img_1.png" alt="PBA Module — Setup panel with CSV ingest">
+        <!-- Callout overlays -->
+        <div class="callout cyan" style="top:8%;right:3%">Auto-detect columns</div>
+        <div class="callout green" style="bottom:18%;right:3%">Ads KPI Preset</div>
+        <div class="proof-caption">Setup Panel · CSV Ingest · Preset Selection</div>
+      </div>
+      <div class="proof-img-block">
+        <img src="/assets/pba/pba_img_2.png" alt="PBA Module — Action Panel with regime and signals">
+        <div class="callout green" style="top:8%;left:3%">Regime: Stable</div>
+        <div class="callout cyan" style="top:8%;right:3%">S_L Timeline</div>
+        <div class="callout green" style="bottom:28%;left:3%">N_reco · D_reco signals</div>
+        <div class="proof-caption">Action Panel · S_L Timeline · N_reco + D_reco · Run History</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ PHILOSOPHY ══ -->
+<section class="s-phil">
+  <div style="max-width:860px;margin:0 auto" class="rv">
+    <div class="sig-line"></div>
+    <blockquote class="big-q">
+      "Every campaign has internal structure — a regime it occupies, a direction it is moving. <strong>PBA is the first campaign modeling engine built around structural instability and regime detection</strong> — not another dashboard reacting to yesterday's CPA."
+    </blockquote>
+    <p class="q-attr">— Perfection Basin Advertising &nbsp;·&nbsp; NOURI-IAERAU OS</p>
+    <div class="sig-line"></div>
+  </div>
+</section>
+
+<!-- ══ FINAL CTA ══ -->
+<section class="s-final">
+  <div class="f-glow"></div>
+  <div style="position:relative;z-index:1" class="rv">
+    <h2 class="f-headline">Your Campaigns<br>Have <em>Internal Structure.</em><br>Now You Can See It.</h2>
+    <!-- FIX: PBA primary, OS secondary -->
+    <p class="f-body">PBA gives you regime-level visibility into every campaign you run. Upload your CSV, get your signal, make your move — in minutes. No configuration required to get your first read.</p>
+    <a href="https://nouri-iaerau.ai/auth/login?next=%2Fpricing&utm_source=com&utm_campaign=pba_cta" class="btn-primary" target="_blank" rel="noopener noreferrer" style="max-width:420px;margin:0 auto;display:block">Start Modeling Campaigns — $29 / Month</a>
+    <p class="price-note">Instant access &nbsp;·&nbsp; PBA module ready on login &nbsp;·&nbsp; Cancel anytime</p>
+    <p class="f-os-note" style="margin-top:.6rem">Also includes: BF-EW Workshop · Eye-Tech · Guest Life · Full NOURI-IAERAU OS</p>
+  </div>
+</section>
+
+<footer>
+  <div class="f-brand">NOURI–IAERAU OS</div>
+  <div class="f-links">
+    <a href="https://nouri-iaerau.ai/?utm_source=com&utm_campaign=pba_footer" target="_blank" rel="noopener noreferrer">Enter OS</a>
+    <a href="https://nouri-iaerau.ai/pba" target="_blank" rel="noopener noreferrer">PBA Module</a>
+    <a href="https://nouri-iaerau.ai/bfew" target="_blank" rel="noopener noreferrer">BF-EW Workshop</a>
+  </div>
+</footer>
+
+<script>
+const cur=document.getElementById("cur"),curR=document.getElementById("cur-r");
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener("mousemove",e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+"px";cur.style.top=my+"px"});
+(function loop(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;curR.style.left=rx+"px";curR.style.top=ry+"px";requestAnimationFrame(loop)})();
+
+const SL = [0.125, 0.369, 0.84, 1.076, 2.531, 2.681, 2.804, 2.895, 2.909, 2.888, 2.786, 2.653, 2.452, 1.033, 0.789, 0.321, -1.231, 1.334, 1.114, 0.693, -0.629, -0.789, -4.295, -4.376, -4.377, -4.345, -4.026, -3.894, -2.379, -1.952];
+const ACTIVE = [0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+
+function drawChart(){
+  const canvas=document.getElementById("slChart");
+  if(!canvas)return;
+  const p=canvas.parentElement;
+  canvas.width=p.offsetWidth;canvas.height=p.offsetHeight;
+  const ctx=canvas.getContext("2d");
+  const W=canvas.width,H=canvas.height;
+  const pad={t:20,b:20,l:14,r:14};
+  const cW=W-pad.l-pad.r,cH=H-pad.t-pad.b;
+  const minV=Math.min(...SL),maxV=Math.max(...SL),range=maxV-minV;
+  const xS=i=>pad.l+(i/(SL.length-1))*cW;
+  const yS=v=>pad.t+cH-((v-minV)/range)*cH;
+  const z0=yS(0);
+
+  ctx.strokeStyle="rgba(59,130,246,0.18)";ctx.lineWidth=1;ctx.setLineDash([4,6]);
+  ctx.beginPath();ctx.moveTo(pad.l,z0);ctx.lineTo(W-pad.r,z0);ctx.stroke();ctx.setLineDash([]);
+
+  for(let i=0;i<ACTIVE.length-1;i++){
+    if(ACTIVE[i]){ctx.fillStyle="rgba(34,211,238,0.08)";ctx.fillRect(xS(i),pad.t,xS(i+1)-xS(i),cH)}
+  }
+
+  const tOn=2.511,tOff=0.838;
+  [{v:tOn,c:"rgba(34,197,94,0.35)",lbl:"θ_on"},{v:tOff,c:"rgba(239,68,68,0.28)",lbl:"θ_off"}].forEach(({v,c,lbl})=>{
+    ctx.strokeStyle=c;ctx.lineWidth=1;ctx.setLineDash([3,7]);
+    ctx.beginPath();ctx.moveTo(pad.l,yS(v));ctx.lineTo(W-pad.r,yS(v));ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle=c;ctx.font="8px DM Mono,monospace";ctx.fillText(lbl,W-pad.r-22,yS(v)-3);
+  });
+
+  const grad=ctx.createLinearGradient(0,0,W,0);
+  grad.addColorStop(0,"#3b82f6");grad.addColorStop(1,"#06b6d4");
+  ctx.beginPath();ctx.strokeStyle=grad;ctx.lineWidth=2.5;
+  ctx.shadowColor="#06b6d4";ctx.shadowBlur=8;
+  SL.forEach((v,i)=>{const x=xS(i),y=yS(v);i===0?ctx.moveTo(x,y):ctx.lineTo(x,y)});
+  ctx.stroke();ctx.shadowBlur=0;
+
+  SL.forEach((v,i)=>{
+    const x=xS(i),y=yS(v);
+    ctx.beginPath();ctx.arc(x,y,ACTIVE[i]?4:2.5,0,Math.PI*2);
+    ctx.fillStyle=ACTIVE[i]?"#22d3ee":"rgba(59,130,246,0.55)";ctx.fill();
+  });
+}
+window.addEventListener("load",drawChart);
+window.addEventListener("resize",drawChart);
+
+const regimes=[
+  {n:"ACTIVATING",c:"active",msg:"<strong>N_reco · Bounded −1 to +1</strong>S_L crossing θ_on threshold. Campaign entering active basin. Monitor closely — consider incremental budget scale. Do not commit full scale until basin lock confirmed."},
+  {n:"STABLE",c:"stable",msg:"<strong>N_reco · Bounded −1 to +1</strong>Hold spend steady. Campaign in stable basin. D_reco: maintain targeting width, optimize creatives and landing page within current audience pool."},
+  {n:"OSCILLATING",c:"oscillating",msg:"<strong>N_reco · Bounded −1 to +1</strong>Instability detected. Do not scale budget. Hold position. D_reco suggests creative fatigue onset — rotate variants before committing more spend."},
+  {n:"COLLAPSE",c:"collapse",msg:"<strong>N_reco · Bounded −1 to +1</strong>Regime collapse confirmed. Reduce spend now. Rotate creative. Do not react emotionally to short-term recovery signals — await full ACTIVE confirmation."},
+  {n:"RECOVERY",c:"recovery",msg:"<strong>N_reco · Bounded −1 to +1</strong>Recovery signal emerging from collapse basin. Hold current spend. S_L rising but below θ_on. Await ACTIVE window before re-scaling budget."},
+  {n:"STABLE",c:"stable",msg:"<strong>N_reco · Bounded −1 to +1</strong>Campaign re-entered stable basin. Hold spend. Confirm with platform-reported CPA and ROAS before any scale decision. D_reco: maintain targeting width."},
+];
+let ri=1;
+setInterval(()=>{
+  ri=(ri+1)%regimes.length;
+  const r=regimes[ri];
+  document.getElementById("rBadge").className="regime-badge "+r.c;
+  document.getElementById("rText").textContent=r.n;
+  const mR=document.getElementById("mReg");
+  mR.textContent=r.n;
+  mR.className="sig-def-val "+(r.c==="stable"||r.c==="recovery"?"pos":r.c==="collapse"?"neg":"neu");
+  document.getElementById("actBody").innerHTML=r.msg;
+  const ar=document.getElementById("actionRow");
+  const colors={stable:"34,197,94",active:"6,182,212",oscillating:"245,158,11",collapse:"239,68,68",recovery:"168,85,247"};
+  const col=colors[r.c]||"34,197,94";
+  ar.style.background=`rgba(${col},0.05)`;
+  ar.style.borderColor=`rgba(${col},0.2)`;
+  document.querySelector(".act-icon").style.color=r.c==="collapse"?"#f87171":r.c==="oscillating"?"#fbbf24":r.c==="recovery"?"#c084fc":"#4ade80";
+},4500);
+
+const obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add("vis")}),{threshold:.08});
+document.querySelectorAll(".rv").forEach(el=>obs.observe(el));
+</script>
+
+<footer class="nia-footer">
+  <div class="nia-wrap">
+    <div style="display:flex; flex-wrap:wrap; gap:12px; justify-content:space-between; align-items:center;">
+      <div>© <span id="nia-year"></span> NOURI–IAERAU. Marketing hub on .com — product OS runs on .ai.</div>
+      <div style="display:flex; gap:14px; flex-wrap:wrap;">
+        <a href="/">Hub</a>
+        <a href="/brain/">Brain</a>
+        <a href="/pba/">PBA</a>
+        <a href="/bf-ew/">BF‑EW</a>
+        <a href="https://nouri-iaerau.ai/?utm_source=com&utm_campaign=pba_nav" rel="noopener">Enter OS</a>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function(){ var y=document.getElementById('nia-year'); if(y) y.textContent = String(new Date().getFullYear()); })();
+  </script>
+</footer>
+
+</body>
+</html>

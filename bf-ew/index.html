@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta content="BF‑EW Workshop landing: Beat Fracturing – Echo Weaving music workflow, archetypes, constraints, and prompt packs inside the NOURI–IAERAU OS." name="description"/>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>NOURI–IAERAU | BF‑EW Workshop</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&amp;family=Montserrat:wght@200;300;400;600&amp;family=Courier+Prime:ital,wght@0,400;0,700;1,400&amp;display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --black:#07060a; --deep:#0f0e12; --card:#141218;
+  --bone:#ede5d4; --cream:#f7f0e4;
+  --amber:#c47a2a; --amber-light:#e09040; --wing:#a05a18;
+  --body-text:rgba(237,229,212,0.90);
+  --muted:rgba(237,229,212,0.70);
+  --faint:rgba(237,229,212,0.44);
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--black);color:var(--bone);font-family:"Montserrat",sans-serif;font-weight:300;overflow-x:hidden;cursor:none}
+
+/* CURSOR */
+#cur{position:fixed;width:6px;height:6px;background:var(--amber);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);mix-blend-mode:screen;transition:width .2s,height .2s}
+#cur-r{position:fixed;width:28px;height:28px;border:1px solid rgba(196,122,42,.4);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:width .3s,height .3s}
+
+/* ══ HERO ══ */
+.hero{display:grid;grid-template-columns:1fr 1fr;min-height:100vh;overflow:hidden}
+@media(max-width:900px){.hero{grid-template-columns:1fr}}
+.hero-left{display:flex;flex-direction:column;justify-content:center;padding:5rem 4rem 5rem 5rem;background:linear-gradient(90deg,var(--black) 55%,transparent 100%);position:relative;z-index:2}
+@media(max-width:900px){.hero-left{padding:4rem 2rem;background:var(--black)}}
+
+/* FIX 1: BF-EW Workshop overline — product anchored first */
+.hero-overline{
+  font-family:"Courier Prime",monospace;
+  font-size:.8rem;letter-spacing:.55em;
+  color:var(--amber);text-transform:uppercase;
+  margin-bottom:.75rem;
+  display:flex;align-items:center;gap:.75rem;
+  opacity:0;animation:up 1s ease .05s forwards;
+}
+.hero-overline::before{content:"";width:20px;height:1px;background:var(--amber)}
+
+.hero-headline{
+  font-family:"Playfair Display",serif;font-weight:900;
+  font-size:clamp(2.6rem,5.5vw,5rem);
+  line-height:.95;letter-spacing:-.02em;margin-bottom:1rem;
+  opacity:0;animation:up 1s ease .2s forwards;
+}
+.hero-headline .hl{color:var(--amber);font-style:italic}
+
+.hero-outcome{
+  font-family:"Playfair Display",serif;font-style:italic;
+  font-size:clamp(1rem,1.8vw,1.18rem);
+  color:var(--amber-light);margin-bottom:1.1rem;line-height:1.55;
+  opacity:0;animation:up 1s ease .32s forwards;
+}
+
+.hero-sub{
+  font-size:clamp(.98rem,1.5vw,1.08rem);line-height:1.92;
+  color:var(--body-text);margin-bottom:.5rem;max-width:480px;
+  opacity:0;animation:up 1s ease .42s forwards;
+}
+
+/* FIX 2: "I am voice. I am fire." removed — replaced with proof line */
+.hero-proof{
+  font-family:"Courier Prime",monospace;
+  font-size:.75rem;letter-spacing:.22em;
+  color:rgba(196,122,42,.6);text-transform:uppercase;
+  margin-bottom:2.2rem;
+  opacity:0;animation:up 1s ease .5s forwards;
+}
+
+/* PLAYER */
+.player-wrap{max-width:440px;margin-bottom:2rem;opacity:0;animation:up 1s ease .62s forwards}
+.player-card{background:var(--card);border:1px solid rgba(196,122,42,.28);padding:1.6rem 1.8rem;position:relative}
+.player-card::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--amber),transparent);opacity:.55}
+.track-row{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1rem}
+.track-name{font-family:"Playfair Display",serif;font-size:1.25rem;font-weight:700;color:var(--cream)}
+.track-meta{font-family:"Courier Prime",monospace;font-size:.68rem;letter-spacing:.15em;color:rgba(196,122,42,.65);text-transform:uppercase;margin-top:.25rem}
+.track-tools{font-family:"Courier Prime",monospace;font-size:.63rem;letter-spacing:.1em;color:rgba(196,122,42,.45);text-transform:uppercase;margin-top:.2rem}
+.track-n{font-family:"Playfair Display",serif;font-size:1.9rem;font-weight:900;color:rgba(196,122,42,.14);line-height:1}
+.wf{display:flex;align-items:center;gap:2px;height:40px;margin-bottom:.65rem;cursor:pointer}
+.wb{flex:1;border-radius:1px;background:rgba(196,122,42,.18);min-height:3px;transition:background .08s}
+.wb.played{background:rgba(196,122,42,.55)}
+.wb.active{background:var(--amber-light);box-shadow:0 0 5px rgba(196,122,42,.7)}
+.prog-row{display:flex;align-items:center;gap:.7rem;margin-bottom:1.1rem}
+.prog-rail{flex:1;height:1px;background:rgba(255,255,255,.1);cursor:pointer;position:relative}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--wing),var(--amber));width:0%;position:relative;transition:width .1s linear}
+.prog-fill::after{content:"";position:absolute;right:-3px;top:-3px;width:7px;height:7px;border-radius:50%;background:var(--amber);box-shadow:0 0 5px rgba(196,122,42,.8)}
+.t{font-family:"Courier Prime",monospace;font-size:.68rem;color:var(--faint);min-width:32px}
+.controls{display:flex;align-items:center;justify-content:center;gap:2rem}
+.btn-play{width:50px;height:50px;border-radius:50%;border:1px solid rgba(196,122,42,.45);background:rgba(196,122,42,.1);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.btn-play:hover{background:rgba(196,122,42,.22);border-color:var(--amber);box-shadow:0 0 18px rgba(196,122,42,.3);transform:scale(1.05)}
+.btn-play svg{width:18px;height:18px;fill:var(--bone)}
+.btn-s{background:none;border:none;font-family:"Courier Prime",monospace;font-size:.65rem;letter-spacing:.1em;color:var(--faint);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:.3rem;transition:color .2s;text-transform:uppercase}
+.btn-s svg{width:14px;height:14px;fill:currentColor}
+.btn-s:hover{color:var(--amber)}
+.bfew-tag{margin-top:1.1rem;padding-top:1rem;border-top:1px solid rgba(196,122,42,.12);font-family:"Courier Prime",monospace;font-size:.65rem;letter-spacing:.15em;color:rgba(196,122,42,.5);text-transform:uppercase;text-align:center}
+.bfew-tag a{color:rgba(196,122,42,.85);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+
+/* CTAs */
+.ctas{display:flex;flex-direction:column;gap:.6rem;max-width:440px;opacity:0;animation:up 1s ease .78s forwards}
+.btn-primary{display:block;font-family:"Montserrat",sans-serif;font-weight:600;font-size:.8rem;letter-spacing:.2em;text-transform:uppercase;padding:1rem 2.5rem;background:var(--amber);color:var(--black);text-decoration:none;text-align:center;transition:all .25s;position:relative;overflow:hidden}
+.btn-primary::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.2),transparent);transform:translateX(-100%);transition:transform .4s}
+.btn-primary:hover::before{transform:translateX(100%)}
+.btn-primary:hover{box-shadow:0 0 28px rgba(196,122,42,.45);transform:translateY(-2px)}
+.cta-trust{font-family:"Courier Prime",monospace;font-size:.7rem;letter-spacing:.16em;color:var(--faint);text-transform:uppercase;text-align:center}
+.cta-trust span{color:rgba(196,122,42,.55)}
+
+/* HERO RIGHT */
+.hero-right{position:relative;overflow:hidden}
+.hero-right img{width:100%;height:100%;object-fit:cover;object-position:center top;filter:contrast(1.05) brightness(.9);animation:imgIn 1.8s ease .2s both}
+.hero-right::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--black) 0%,rgba(7,6,10,.1) 40%,transparent 100%);pointer-events:none}
+@media(max-width:900px){.hero-right{min-height:65vw;order:-1}.hero-right::after{background:linear-gradient(180deg,transparent 0%,var(--black) 80%)}}
+
+@keyframes up{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:translateY(0)}}
+@keyframes imgIn{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:scale(1)}}
+
+/* ══ WHO THIS IS FOR (new — self-qualify block) ══ */
+.s-who{background:var(--deep);padding:5rem 2rem;position:relative}
+.s-who::before,.s-who::after{content:"";position:absolute;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(196,122,42,.22),transparent)}
+.s-who::before{top:0}.s-who::after{bottom:0}
+.who-inner{max-width:860px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center}
+@media(max-width:700px){.who-inner{grid-template-columns:1fr;gap:2.5rem}}
+.who-headline{font-family:"Playfair Display",serif;font-size:clamp(1.8rem,4vw,3rem);font-weight:900;line-height:1;margin-bottom:.5rem}
+.who-headline .hl{color:var(--amber)}
+.who-sub{font-size:.9rem;line-height:1.75;color:var(--muted)}
+.who-list{list-style:none;display:flex;flex-direction:column;gap:.75rem}
+.who-list li{display:flex;align-items:flex-start;gap:.9rem;font-size:.95rem;line-height:1.6;color:var(--body-text)}
+.who-list li::before{content:"✓";color:var(--amber);font-weight:700;font-size:1rem;flex-shrink:0;margin-top:.05rem}
+
+/* RULE */
+.rule{width:100%;height:1px;background:linear-gradient(90deg,transparent,rgba(196,122,42,.2),transparent)}
+
+/* ══ HOW IT WORKS ══ */
+.s-how{padding:6rem 2rem}
+.how-inner{max-width:1020px;margin:0 auto;text-align:center}
+.s-eyebrow{font-family:"Courier Prime",monospace;font-size:.75rem;letter-spacing:.45em;color:var(--amber);text-transform:uppercase;margin-bottom:2rem;display:flex;align-items:center;justify-content:center;gap:1rem}
+.s-eyebrow::before,.s-eyebrow::after{content:"";width:40px;height:1px;background:rgba(196,122,42,.3)}
+.s-eyebrow.left{justify-content:flex-start}
+.s-eyebrow.left::before{display:none}
+.how-steps{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:start;gap:1rem;margin-top:2rem}
+@media(max-width:700px){.how-steps{grid-template-columns:1fr;gap:1.5rem}.how-arrow{display:none}}
+.how-step{background:rgba(196,122,42,.04);border:1px solid rgba(196,122,42,.15);padding:2rem 1.5rem;text-align:center;transition:border-color .3s,background .3s}
+.how-step:hover{border-color:rgba(196,122,42,.42);background:rgba(196,122,42,.08)}
+.step-n{font-family:"Playfair Display",serif;font-size:2.5rem;font-weight:900;color:rgba(196,122,42,.2);line-height:1;margin-bottom:.5rem}
+.step-title{font-family:"Playfair Display",serif;font-size:1.1rem;font-weight:700;color:var(--cream);margin-bottom:.5rem}
+.step-desc{font-size:.9rem;line-height:1.78;color:var(--body-text)}
+.step-outputs{list-style:none;margin-top:.85rem;text-align:left;display:inline-block}
+.step-outputs li{font-family:"Courier Prime",monospace;font-size:.7rem;letter-spacing:.08em;color:rgba(196,122,42,.75);text-transform:uppercase;padding:.22rem 0;display:flex;align-items:center;gap:.5rem}
+.step-outputs li::before{content:"→";color:var(--amber)}
+.how-arrow{font-size:1.4rem;color:rgba(196,122,42,.3);padding-top:3rem}
+
+/* ══ WHAT YOU GET ══ */
+.s-get{background:var(--deep);padding:7rem 2rem;position:relative}
+.s-get::before,.s-get::after{content:"";position:absolute;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(196,122,42,.2),transparent)}
+.s-get::before{top:0}.s-get::after{bottom:0}
+.get-inner{max-width:860px;margin:0 auto;text-align:center}
+.get-headline{font-family:"Playfair Display",serif;font-size:clamp(2rem,5vw,3.5rem);font-weight:900;margin-bottom:3rem}
+.get-headline .hl{color:var(--amber)}
+.get-list{display:flex;flex-direction:column;gap:1rem;text-align:left;max-width:660px;margin:0 auto 3.5rem}
+.get-item{display:flex;gap:1.25rem;align-items:flex-start;padding:1.3rem 1.6rem;border:1px solid rgba(196,122,42,.15);background:rgba(196,122,42,.03);transition:all .2s}
+.get-item:hover{border-color:rgba(196,122,42,.4);background:rgba(196,122,42,.07)}
+.get-icon{color:var(--amber);font-size:1.1rem;margin-top:.1rem;flex-shrink:0}
+.get-text strong{display:block;font-weight:600;font-size:.98rem;color:var(--cream);margin-bottom:.28rem}
+.get-text span{font-size:.9rem;color:var(--body-text);line-height:1.72}
+
+/* ══ WORKSHOP / LABS ══ */
+.s-workshop{padding:8rem 2rem}
+.workshop-inner{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:6rem;align-items:start}
+@media(max-width:700px){.workshop-inner{grid-template-columns:1fr;gap:3.5rem}}
+.w-headline{font-family:"Playfair Display",serif;font-size:clamp(2.5rem,5.5vw,4.5rem);font-weight:900;line-height:.95;margin-bottom:1.4rem}
+.w-headline .hl{color:var(--amber)}
+.w-body{font-size:1rem;line-height:1.92;color:var(--body-text);margin-bottom:2.5rem}
+
+.labs-flow{font-family:"Courier Prime",monospace;font-size:.75rem;letter-spacing:.08em;color:rgba(196,122,42,.72);margin-bottom:1rem;padding:.85rem 1.1rem;border-left:2px solid var(--amber);background:rgba(196,122,42,.05);line-height:1.65}
+.labs-flow strong{color:var(--amber-light);display:block;margin-bottom:.25rem;font-size:.68rem;letter-spacing:.22em;text-transform:uppercase}
+
+/* FIX 4: Labs with visible sub-descriptions (no hover required) */
+.labs-grid{display:grid;grid-template-columns:1fr 1fr;gap:.65rem}
+.lab{
+  padding:.95rem 1.1rem;
+  border:1px solid rgba(196,122,42,.15);
+  font-family:"Montserrat",sans-serif;
+  transition:all .25s;cursor:default;position:relative;
+  display:flex;flex-direction:column;gap:.3rem;
+}
+.lab.core{border-color:rgba(196,122,42,.3)}
+.lab-name{
+  font-size:.78rem;font-weight:500;
+  letter-spacing:.05em;color:rgba(237,229,212,.9);
+  text-transform:uppercase;
+  display:flex;align-items:center;gap:.55rem;
+}
+.lab-name::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--amber);opacity:.45;flex-shrink:0;transition:opacity .2s}
+.lab.core .lab-name::before{opacity:.9}
+.lab-core-tag{font-family:"Courier Prime",monospace;font-size:.48rem;letter-spacing:.15em;color:rgba(196,122,42,.5);text-transform:uppercase;margin-left:auto;flex-shrink:0}
+/* FIX 4: Always-visible description */
+.lab-desc{
+  font-size:.72rem;line-height:1.45;
+  color:rgba(237,229,212,.48);
+  padding-left:calc(5px + .55rem);
+  font-weight:300;
+}
+.lab:hover{border-color:rgba(196,122,42,.55);background:rgba(196,122,42,.07)}
+.lab:hover .lab-name{color:var(--amber-light)}
+.lab:hover .lab-name::before{opacity:1}
+.lab:hover .lab-desc{color:rgba(237,229,212,.72)}
+.labs-note{font-family:"Courier Prime",monospace;font-size:.68rem;letter-spacing:.18em;color:rgba(196,122,42,.3);text-transform:uppercase;margin-top:1rem}
+
+/* ══ TECHNIQUE (kept but streamlined) ══ */
+.s-technique{padding:7rem 2rem;max-width:1100px;margin:0 auto}
+.s-headline{font-family:"Playfair Display",serif;font-size:clamp(3rem,7.5vw,7rem);font-weight:900;line-height:.9;margin-bottom:4rem}
+.s-headline em{font-style:italic;color:var(--amber)}
+.tech-grid{display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:start}
+@media(max-width:700px){.tech-grid{grid-template-columns:1fr;gap:3rem}}
+.t-copy{font-size:1.08rem;line-height:1.96;color:var(--body-text)}
+.t-copy p+p{margin-top:1.15rem}
+.pillars{display:flex;flex-direction:column;gap:1.2rem}
+.pillar{padding:1.4rem 1.6rem;border-left:2px solid rgba(196,122,42,.22);transition:border-color .3s,background .3s}
+.pillar:hover{border-left-color:var(--amber);background:rgba(196,122,42,.04)}
+.p-t{font-family:"Playfair Display",serif;font-size:1.05rem;font-weight:700;color:var(--cream);margin-bottom:.4rem}
+.p-d{font-size:.92rem;line-height:1.72;color:var(--body-text)}
+
+/* ══ QUOTE ══ */
+.s-quote{padding:6rem 2rem;text-align:center}
+.qm{font-family:"Playfair Display",serif;font-size:7rem;line-height:.5;color:rgba(196,122,42,.1);margin-bottom:2rem;display:block}
+.big-q{font-family:"Playfair Display",serif;font-style:italic;font-size:clamp(1.4rem,3vw,2.3rem);font-weight:400;line-height:1.65;max-width:800px;margin:0 auto 2rem;color:rgba(237,229,212,.9)}
+.big-q strong{font-style:normal;font-weight:700;color:var(--cream)}
+.q-attr{font-family:"Courier Prime",monospace;font-size:.72rem;letter-spacing:.35em;color:rgba(196,122,42,.55);text-transform:uppercase}
+.gold-line{width:50px;height:1px;background:linear-gradient(90deg,var(--wing),var(--amber));margin:2rem auto;box-shadow:0 0 6px rgba(196,122,42,.35)}
+
+/* ══ FINAL CTA ══ */
+.s-final{background:var(--deep);padding:8rem 2rem;text-align:center;position:relative;overflow:hidden}
+.s-final::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(196,122,42,.25),transparent)}
+.f-glow{position:absolute;bottom:-150px;left:50%;transform:translateX(-50%);width:700px;height:400px;background:radial-gradient(ellipse,rgba(196,122,42,.1) 0%,transparent 70%);pointer-events:none}
+.f-art{width:130px;height:130px;object-fit:cover;margin:0 auto 3rem;display:block;border:1px solid rgba(196,122,42,.28);opacity:.92}
+.f-headline{font-family:"Playfair Display",serif;font-size:clamp(2.5rem,6vw,5rem);font-weight:900;line-height:.95;margin-bottom:1.5rem}
+.f-headline .hl{color:var(--amber)}
+.f-body{font-size:1rem;line-height:1.85;color:var(--body-text);max-width:500px;margin:0 auto 3rem}
+.price-note{font-family:"Courier Prime",monospace;font-size:.7rem;letter-spacing:.28em;color:rgba(196,122,42,.5);text-transform:uppercase;margin-top:.85rem}
+
+/* ══ FOOTER ══ */
+footer{padding:2.5rem 4rem;border-top:1px solid rgba(196,122,42,.1);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem}
+.f-brand{font-family:"Playfair Display",serif;font-size:1rem;font-weight:700;color:rgba(237,229,212,.3);letter-spacing:.1em}
+.f-links{display:flex;gap:2rem}
+.f-links a{font-family:"Courier Prime",monospace;font-size:.7rem;letter-spacing:.18em;color:rgba(237,229,212,.3);text-decoration:none;text-transform:uppercase;transition:color .2s}
+.f-links a:hover{color:var(--amber)}
+
+/* REVEAL */
+.rv{opacity:0;transform:translateY(32px);transition:opacity .85s ease,transform .85s ease}
+.rv.vis{opacity:1;transform:translateY(0)}
+.d1{transition-delay:.1s}.d2{transition-delay:.2s}.d3{transition-delay:.3s}
+</style>
+<link href="https://nouri-iaerau.com/bf-ew/" rel="canonical">
+<style id="nia-hub-style">
+:root{
+  --nia-bg:#05070d;
+  --nia-text:#dce3f0;
+  --nia-muted:#7f8ba3;
+  --nia-card:#0c1320;
+  --nia-border:#16223a;
+  --nia-accent:#6be28c;
+  --nia-accent2:#59b8ff;
+  --nia-shadow: 0 10px 30px rgba(0,0,0,.35);
+  --nia-radius: 18px;
+}
+.nia-topbar{
+  position:sticky;
+  top:0;
+  z-index:50;
+  backdrop-filter: blur(12px);
+  background: rgba(5,7,13,.72);
+  border-bottom: 1px solid var(--nia-border);
+}
+.nia-wrap{ width:min(1180px, 92%); margin:0 auto; }
+.nia-topbar-inner{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:14px 0; gap:14px;
+}
+.nia-brand{ display:flex; align-items:center; gap:12px; min-width:220px; text-decoration:none; color:var(--nia-text); }
+.nia-mark{
+  width:38px; height:38px; border-radius:12px;
+  border:1px solid var(--nia-border);
+  background:
+    radial-gradient(circle at 30% 30%, rgba(107,226,140,.45), transparent 55%),
+    radial-gradient(circle at 70% 70%, rgba(89,184,255,.35), transparent 55%),
+    linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.02));
+  box-shadow: var(--nia-shadow);
+}
+.nia-brand-title{ display:flex; flex-direction:column; line-height:1.1; }
+.nia-brand-title strong{ font-weight:650; letter-spacing:.4px; font-size:14px; }
+.nia-brand-title span{
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size:12px; color: var(--nia-muted); letter-spacing:.8px; text-transform: uppercase;
+}
+.nia-tabs{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; justify-content:center; flex:1; }
+.nia-tab{
+  display:inline-flex; align-items:center; gap:10px;
+  padding:10px 12px; border-radius:999px;
+  border:1px solid var(--nia-border);
+  background: rgba(12,19,32,.6);
+  color: var(--nia-text);
+  text-decoration:none;
+  font-size:13px; letter-spacing:.3px;
+  transition: transform .12s ease, border-color .12s ease, background .12s ease;
+}
+.nia-tab:hover{ transform: translateY(-1px); border-color: rgba(89,184,255,.55); background: rgba(12,19,32,.9); }
+.nia-tab[data-active="true"]{ border-color: rgba(107,226,140,.7); background: rgba(107,226,140,.12); }
+.nia-dot{ width:8px; height:8px; border-radius:999px; background: rgba(127,139,163,.8); }
+.nia-tab[data-active="true"] .nia-dot{ background: rgba(107,226,140,.95); }
+.nia-actions{ display:flex; align-items:center; gap:10px; min-width:240px; justify-content:flex-end; flex-wrap:wrap; }
+.nia-btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:10px;
+  padding:10px 14px; border-radius:999px;
+  text-decoration:none; font-weight:650; font-size:13px; letter-spacing:.2px;
+  border:1px solid var(--nia-border);
+  background: rgba(12,19,32,.85);
+  color: var(--nia-text);
+  transition: transform .12s ease, border-color .12s ease, background .12s ease;
+  white-space:nowrap;
+}
+.nia-btn:hover{ transform: translateY(-1px); border-color: rgba(107,226,140,.45); }
+.nia-btn.primary{ background: var(--nia-accent); color:#000; border-color: rgba(107,226,140,.8); }
+.nia-btn.primary:hover{ border-color: rgba(107,226,140,1); background:#7df0a0; }
+.nia-footer{
+  border-top:1px solid var(--nia-border);
+  margin-top: 64px;
+  padding: 28px 0 44px;
+  color: var(--nia-muted);
+  font-size: 13px;
+}
+.nia-footer a{ color: rgba(220,227,240,.9); text-decoration:none; border-bottom:1px solid rgba(220,227,240,.25); }
+.nia-footer a:hover{ border-bottom-color: rgba(107,226,140,.8); }
+@media (prefers-reduced-motion: reduce){
+  .nia-tab, .nia-btn{ transition:none !important; }
+  .nia-tab:hover, .nia-btn:hover{ transform:none !important; }
+}
+@media (max-width: 520px){
+  .nia-topbar-inner{ padding:12px 0; }
+  .nia-brand{ min-width:auto; }
+  .nia-actions{ min-width:auto; }
+}
+</style>
+</link></head>
+<body>
+<header class="nia-topbar">
+<div class="nia-wrap nia-topbar-inner">
+<a aria-label="NOURI–IAERAU marketing hub home" class="nia-brand" href="/">
+<div aria-hidden="true" class="nia-mark"></div>
+<div class="nia-brand-title">
+<strong>NOURI–IAERAU</strong>
+<span>.COM — Modules</span>
+</div>
+</a>
+<nav aria-label="Landing tabs" class="nia-tabs">
+<a class="nia-tab" data-active="false" data-tab="hub" href="/"><span aria-hidden="true" class="nia-dot"></span>Hub</a>
+<a class="nia-tab" data-active="false" data-tab="brain" href="/brain/"><span aria-hidden="true" class="nia-dot"></span>Brain</a>
+<a class="nia-tab" data-active="false" data-tab="pba" href="/pba/"><span aria-hidden="true" class="nia-dot"></span>PBA</a>
+<a class="nia-tab" data-active="true" data-tab="bfew" href="/bf-ew/"><span aria-hidden="true" class="nia-dot"></span>BF‑EW Workshop</a>
+</nav>
+<div class="nia-actions">
+<a class="nia-btn" href="https://nouri-iaerau.ai/auth/login?next=%2Fpricing&utm_source=com&utm_campaign=bfew_nav" rel="noopener">Pricing</a>
+<a class="nia-btn primary" href="https://nouri-iaerau.ai/?utm_source=com&utm_campaign=bfew_nav" rel="noopener">Enter OS</a>
+</div>
+</div>
+</header>
+<div id="cur"></div><div id="cur-r"></div>
+<!-- ══ HERO ══ -->
+<section class="hero">
+<div class="hero-left">
+<!-- FIX 1: BF-EW Workshop is the very first thing eyes land on -->
+<p class="hero-overline">BF-EW Workshop</p>
+<h1 class="hero-headline">
+      A New Way<br/>to Build<br/><span class="hl">Sound</span>
+</h1>
+<p class="hero-outcome">
+      Generate a complete Suno/Udio-ready prompt pack from your lyrics — with cadence maps, fracture placements, and echo plans — in minutes.
+    </p>
+<p class="hero-sub">Beat Fracturing–Echo Weaving is a complete production methodology, not a plugin. The only workshop of its kind. Fully browser-based — no download required.</p>
+<!-- FIX 2: Replaced "I am voice. I am fire." with clear proof line -->
+<p class="hero-proof">Used to produce every track on Beautiful Lies by Beya Aiva</p>
+<div class="player-wrap">
+<div class="player-card">
+<div class="track-row">
+<div>
+<div class="track-name">Forest of Fire</div>
+<div class="track-meta">Beya Aiva  ·  Beautiful Lies  ·  Track 07</div>
+<div class="track-tools">Made with: Cadence Analyzer · Echo-Mirror · Temporal Riddle</div>
+</div>
+<div class="track-n">07</div>
+</div>
+<div class="wf" id="wf"></div>
+<div class="prog-row">
+<span class="t" id="cT">0:00</span>
+<div class="prog-rail" id="pR"><div class="prog-fill" id="pF"></div></div>
+<span class="t" id="dT">3:48</span>
+</div>
+<div class="controls">
+<button class="btn-s" id="vBtn"><svg viewbox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"></path></svg>Mute</button>
+<button class="btn-play" id="pBtn">
+<svg id="iPlay" viewbox="0 0 24 24"><path d="M8 5v14l11-7z"></path></svg>
+<svg id="iPause" style="display:none" viewbox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"></path></svg>
+</button>
+<button class="btn-s" id="rBtn"><svg viewbox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"></path></svg>Reset</button>
+</div>
+<div class="bfew-tag">This track was made in the <a id="bfewLink">BF-EW Workshop</a>  ·  NOURI-IAERAU OS</div>
+</div>
+</div>
+<div class="ctas">
+<a class="btn-primary" href="https://nouri-iaerau.ai/auth/login?next=%2Fpricing&utm_source=com&utm_campaign=bfew_cta" target="_blank" rel="noopener noreferrer">Enter the BF-EW Workshop — $29 / Month</a>
+<p class="cta-trust">Instant access  <span>·</span>  Cancel anytime  <span>·</span>  Works in any browser  <span>·</span>  Secure checkout</p>
+</div>
+</div>
+<div class="hero-right">
+<img alt="Beya Aiva — Beautiful Lies" src="/assets/bf-ew/album-art-2.png"/>
+</div>
+</section>
+<div class="rule"></div>
+<!-- ══ WHO THIS IS FOR — self-qualify block ══ -->
+<section class="s-who">
+<div class="who-inner rv">
+<div>
+<h2 class="who-headline">Who This<br/>Is <span class="hl">For</span></h2>
+<p class="who-sub">BF-EW Workshop is built for producers who want a system — not a shortcut.</p>
+</div>
+<ul class="who-list">
+<li>Producers who want a repeatable creative structure</li>
+<li>Artists building a distinct sonic identity</li>
+<li>Writers using Suno or Udio but getting generic results</li>
+<li>Anyone who wants analysis-driven production</li>
+<li>AI music creators who need a technique, not just prompts</li>
+</ul>
+</div>
+</section>
+<div class="rule"></div>
+<!-- ══ HOW IT WORKS ══ -->
+<section class="s-how">
+<div class="how-inner rv">
+<p class="s-eyebrow">How It Works</p>
+<div class="how-steps">
+<div class="how-step">
+<div class="step-n">01</div>
+<div class="step-title">Input</div>
+<div class="step-desc">Paste your lyrics or import a reference audio track. The workshop reads your material and maps it for the BF-EW engine.</div>
+</div>
+<div class="how-arrow">→</div>
+<div class="how-step">
+<div class="step-n">02</div>
+<div class="step-title">Fracture &amp; Weave</div>
+<div class="step-desc">The cadence engine maps your rhythm. Place fractures at tension points. Echo patterns woven to lyrical meaning — not tempo grids.</div>
+</div>
+<div class="how-arrow">→</div>
+<div class="how-step">
+<div class="step-n">03</div>
+<div class="step-title">Export</div>
+<div class="step-desc">Your complete output package is ready immediately.</div>
+<ul class="step-outputs">
+<li>Section-by-section prompt pack</li>
+<li>Cadence &amp; tension map</li>
+<li>Echo plan + fracture placements</li>
+<li>Copy-paste master prompt</li>
+</ul>
+</div>
+</div>
+</div>
+</section>
+<div class="rule"></div>
+<!-- ══ WHAT YOU GET ══ -->
+<section class="s-get">
+<div class="get-inner rv">
+<h2 class="get-headline">What You <span class="hl">Get</span></h2>
+<div class="get-list">
+<div class="get-item"><span class="get-icon">◆</span><div class="get-text"><strong>12 Specialized BF-EW Labs</strong><span>Every lab targets a specific part of your production — cadence, echo, vocal design, repair, and more. All in one browser tab.</span></div></div>
+<div class="get-item"><span class="get-icon">◆</span><div class="get-text"><strong>AI-Powered Mood &amp; Cadence Analysis</strong><span>The engine reads your lyrics and maps tension windows, onset points, and optimal fracture placement automatically.</span></div></div>
+<div class="get-item"><span class="get-icon">◆</span><div class="get-text"><strong>Complete Prompt Packs for AI Music Tools</strong><span>Export structured prompt packs ready for Suno, Udio, and other AI music generators — built directly from your BF-EW session.</span></div></div>
+<div class="get-item"><span class="get-icon">◆</span><div class="get-text"><strong>No Download. Works in Any Browser.</strong><span>Subscribe and you are inside immediately. No installs, no compatibility issues, no file management.</span></div></div>
+<div class="get-item"><span class="get-icon">◆</span><div class="get-text"><strong>A Platform That Grows With You</strong><span>New labs and modules are added regularly. Your subscription grows with the OS — you never hit a ceiling.</span></div></div>
+</div>
+<a class="btn-primary" href="https://nouri-iaerau.ai/auth/login?next=%2Fpricing&utm_source=com&utm_campaign=bfew_cta" style="max-width:380px;margin:0 auto;display:block;" target="_blank" rel="noopener noreferrer">Start for $29 / Month</a>
+<p class="cta-trust" style="margin-top:.85rem;text-align:center">Instant access  <span style="color:rgba(196,122,42,.55)">·</span>  All Labs  <span style="color:rgba(196,122,42,.55)">·</span>  Cancel Anytime</p>
+</div>
+</section>
+<!-- ══ WORKSHOP / LABS ══ -->
+<section class="s-workshop">
+<div class="workshop-inner">
+<div class="rv">
+<p class="s-eyebrow left">The Workshop</p>
+<h2 class="w-headline">The Tools<br/>That Built<br/><span class="hl">This Album</span></h2>
+<!-- FIX 3: Module-first language, OS mentioned as bonus -->
+<p class="w-body">Inside the BF-EW Workshop, every producer gets twelve purpose-built labs handling every part of the production process. Subscribe to BF-EW — and unlock a full OS of modules that grows with your practice.</p>
+<a class="btn-primary" href="https://nouri-iaerau.ai/auth/login?next=%2Fpricing&utm_source=com&utm_campaign=bfew_cta" target="_blank" rel="noopener noreferrer">Enter The Workshop</a>
+</div>
+<div class="rv d1">
+<div class="labs-flow">
+<strong>Start Here — Core Workflow</strong>
+        Cadence Analyzer → Prompt Builder → Echo-Mirror → Vocal Genesis
+      </div>
+<!-- FIX 4: Always-visible descriptions — no hover required for mobile -->
+<div class="labs-grid">
+<div class="lab core">
+<div class="lab-name">Cadence Analyzer<span class="lab-core-tag">Core</span></div>
+<div class="lab-desc">Maps rhythm and identifies optimal fracture points</div>
+</div>
+<div class="lab core">
+<div class="lab-name">Prompt Builder<span class="lab-core-tag">Core</span></div>
+<div class="lab-desc">Structured AI music prompt engineering</div>
+</div>
+<div class="lab core">
+<div class="lab-name">Echo-Mirror Lab<span class="lab-core-tag">Core</span></div>
+<div class="lab-desc">Echo patterns tied to lyrical meaning</div>
+</div>
+<div class="lab core">
+<div class="lab-name">Vocal Genesis<span class="lab-core-tag">Core</span></div>
+<div class="lab-desc">Vocal identity and delivery profiles</div>
+</div>
+<div class="lab">
+<div class="lab-name">KNOW Lab</div>
+<div class="lab-desc">Lyrics into tag, silence, reveal and echo events</div>
+</div>
+<div class="lab">
+<div class="lab-name">AURA Lab</div>
+<div class="lab-desc">Multi-layer atmospheric projection scripts</div>
+</div>
+<div class="lab">
+<div class="lab-name">SURGEON Lab</div>
+<div class="lab-desc">Repair plans and DeFx chain suggestions</div>
+</div>
+<div class="lab">
+<div class="lab-name">Temporal Riddle</div>
+<div class="lab-desc">Phoneme classes, onsets and tension heatmaps</div>
+</div>
+<div class="lab">
+<div class="lab-name">Parallax Lab</div>
+<div class="lab-desc">Layered spatial complexity scoring</div>
+</div>
+<div class="lab">
+<div class="lab-name">PromptForge</div>
+<div class="lab-desc">Iterates and refines AI-ready prompt packs</div>
+</div>
+<div class="lab">
+<div class="lab-name">Spectrocode Lab</div>
+<div class="lab-desc">Spectral glyph constraints for your session</div>
+</div>
+<div class="lab">
+<div class="lab-name">Consciousness Nexus</div>
+<div class="lab-desc">Session awareness and brain signal surface</div>
+</div>
+</div>
+<p class="labs-note">Core labs highlighted  ·  All labs included in subscription</p>
+</div>
+</div>
+</section>
+<!-- ══ TECHNIQUE ══ -->
+<section class="s-technique" id="technique">
+<div class="rv">
+<p class="s-eyebrow left">The Technique</p>
+<h2 class="s-headline">Beat <em>Fracturing</em><br/>Echo <em>Weaving</em></h2>
+</div>
+<div class="tech-grid">
+<div class="t-copy rv d1">
+<p>BF-EW is not a plugin. It is not an effect chain. It is a complete production methodology — invented specifically for Beya Aiva to guarantee her sonic uniqueness. No other artist produces this way.</p>
+<p>Where conventional production treats rhythm as a fixed foundation, BF-EW treats it as a living material you can break, fold, and weave. Every fracture is placed with intention. Every echo carries emotional weight rather than filling space.</p>
+<p>Every track on <em>Beautiful Lies</em> was produced using this technique. The same tools are available inside the BF-EW Workshop.</p>
+</div>
+<div class="pillars rv d2">
+<div class="pillar"><div class="p-t">Beat Fracturing</div><div class="p-d">Strategic breaks and rhythmic disruptions placed at points of maximum emotional tension. The silence between fractures is as deliberate as the sound itself.</div></div>
+<div class="pillar"><div class="p-t">Echo Weaving</div><div class="p-d">Layered echo patterns timed to lyrical meaning — not tempo grids. Each echo extends an emotion rather than decorating a track.</div></div>
+<div class="pillar"><div class="p-t">Resolution Refusal</div><div class="p-d">A behavioral audio principle where the track withholds resolution — keeping the listener in perpetual forward motion through the sound.</div></div>
+<div class="pillar"><div class="p-t">Rhythmic DNA</div><div class="p-d">Every BF-EW production carries a unique sonic fingerprint. No two compositions share the same rhythmic identity.</div></div>
+</div>
+</div>
+</section>
+<!-- ══ QUOTE ══ -->
+<section class="s-quote">
+<span class="qm">"</span>
+<blockquote class="big-q rv">"BF-EW is not just a technique — it's a philosophy of fracture and reflection, where <strong>every break in the rhythm creates space for deeper emotional truth.</strong>"</blockquote>
+<p class="q-attr">— Beya Aiva</p>
+<div class="gold-line"></div>
+</section>
+<!-- ══ FINAL CTA ══ -->
+<section class="s-final">
+<div class="f-glow"></div>
+<div class="rv" style="position:relative;z-index:1">
+<img alt="Beautiful Lies" class="f-art" src="/assets/bf-ew/album-art-2.png"/>
+<h2 class="f-headline">Your Sound.<br/><span class="hl">Your Workshop.</span></h2>
+<p class="f-body">Inside the BF-EW Workshop, every producer gets the same technique that built Beautiful Lies. Browser-based. No install. Constantly expanding.</p>
+<a class="btn-primary" href="https://nouri-iaerau.ai/auth/login?next=%2Fpricing&utm_source=com&utm_campaign=bfew_cta" style="max-width:340px;margin:0 auto;display:block;" target="_blank" rel="noopener noreferrer">Start For $29 / Month</a>
+<p class="price-note">Instant access  ·  All Modules  ·  Cancel Anytime</p>
+</div>
+</section>
+<footer>
+<div class="f-brand">NOURI–IAERAU OS</div>
+<div class="f-links">
+<a href="https://nouri-iaerau.ai/?utm_source=com&utm_campaign=bfew_footer" target="_blank" rel="noopener noreferrer">Enter OS</a>
+<a href="https://nouri-iaerau.ai/bfew" target="_blank" rel="noopener noreferrer">BF-EW Workshop</a>
+<a href="https://nouri-iaerau.ai/auth/login?next=%2Fpricing&utm_source=com&utm_campaign=bfew_cta" target="_blank" rel="noopener noreferrer">Beya Aiva</a>
+</div>
+</footer>
+<audio id="aud" preload="metadata"><source src="/assets/bf-ew/forest-of-fire.mp3" type="audio/mpeg"/></audio>
+<script>
+const cur=document.getElementById("cur"),curR=document.getElementById("cur-r");
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener("mousemove",e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+"px";cur.style.top=my+"px"});
+(function t(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;curR.style.left=rx+"px";curR.style.top=ry+"px";requestAnimationFrame(t)})();
+const wfEl=document.getElementById("wf");
+const BC=68;
+for(let i=0;i<BC;i++){const b=document.createElement("div");b.className="wb";b.style.height=(4+Math.abs(Math.sin(i/BC*Math.PI*3.2+i*.35))*26+Math.random()*9)+"px";wfEl.appendChild(b)}
+const bars=wfEl.querySelectorAll(".wb");
+const aud=document.getElementById("aud");
+const pF=document.getElementById("pF"),pR=document.getElementById("pR"),cT=document.getElementById("cT"),dT=document.getElementById("dT");
+const iPlay=document.getElementById("iPlay"),iPause=document.getElementById("iPause");
+let playing=false,raf;
+function fmt(s){const m=Math.floor(s/60),sc=Math.floor(s%60);return m+":"+(sc<10?"0":"")+sc}
+aud.addEventListener("loadedmetadata",()=>{dT.textContent=fmt(aud.duration)});
+function tick(){if(!aud.duration)return;const p=(aud.currentTime/aud.duration)*100;pF.style.width=p+"%";cT.textContent=fmt(aud.currentTime);const idx=Math.floor((aud.currentTime/aud.duration)*BC);bars.forEach((b,i)=>{b.classList.remove("played","active");if(i<idx)b.classList.add("played");if(i===idx)b.classList.add("active")});if(playing)raf=requestAnimationFrame(tick)}
+document.getElementById("pBtn").addEventListener("click",()=>{if(playing){aud.pause();playing=false;iPlay.style.display="block";iPause.style.display="none";cancelAnimationFrame(raf)}else{aud.play();playing=true;iPlay.style.display="none";iPause.style.display="block";raf=requestAnimationFrame(tick)}});
+pR.addEventListener("click",e=>{const r=pR.getBoundingClientRect();aud.currentTime=((e.clientX-r.left)/r.width)*aud.duration;tick()});
+wfEl.addEventListener("click",e=>{const r=wfEl.getBoundingClientRect();aud.currentTime=((e.clientX-r.left)/r.width)*aud.duration;tick()});
+document.getElementById("vBtn").addEventListener("click",()=>{aud.muted=!aud.muted;document.getElementById("vBtn").style.opacity=aud.muted?.3:1});
+document.getElementById("rBtn").addEventListener("click",()=>{aud.currentTime=0;tick()});
+aud.addEventListener("ended",()=>{playing=false;iPlay.style.display="block";iPause.style.display="none"});
+document.getElementById("bfewLink").addEventListener("click",()=>document.getElementById("technique").scrollIntoView({behavior:"smooth"}));
+const obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add("vis")}),{threshold:.1});
+document.querySelectorAll(".rv").forEach(el=>obs.observe(el));
+</script>
+<footer class="nia-footer">
+<div class="nia-wrap">
+<div style="display:flex; flex-wrap:wrap; gap:12px; justify-content:space-between; align-items:center;">
+<div>© <span id="nia-year"></span> NOURI–IAERAU. Marketing hub on .com — product OS runs on .ai.</div>
+<div style="display:flex; gap:14px; flex-wrap:wrap;">
+<a href="/">Hub</a>
+<a href="/brain/">Brain</a>
+<a href="/pba/">PBA</a>
+<a href="/bf-ew/">BF‑EW</a>
+<a href="https://nouri-iaerau.ai/?utm_source=com&utm_campaign=bfew_nav" rel="noopener">Enter OS</a>
+</div>
+</div>
+</div>
+<script>
+    (function(){ var y=document.getElementById('nia-year'); if(y) y.textContent = String(new Date().getFullYear()); })();
+  </script>
+</footer>
+</body>
+</html>

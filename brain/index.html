@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Deep introduction to the NOURI–IAERAU Brain: autonomy modes, governance, logs, snapshots, and rollback." />
+<title>NOURI–IAERAU | Brain</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600&family=JetBrains+Mono:wght@300;400;500;700&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --void:#04050a; --deep:#07080f; --panel:#0b0d18; --card:#0e1120;
+  --border:rgba(120,200,120,0.12); --border-b:rgba(120,200,120,0.35);
+  --phosphor:#78c878; --phosphor-dim:rgba(120,200,120,0.45);
+  --phosphor-faint:rgba(120,200,120,0.18); --phosphor-glow:rgba(120,200,120,0.07);
+  --nouri:#a78bfa; --nouri-dim:rgba(167,139,250,0.45); --nouri-faint:rgba(167,139,250,0.1);
+  --iaerau:#38bdf8; --iaerau-dim:rgba(56,189,248,0.45); --iaerau-faint:rgba(56,189,248,0.1);
+  --bone:#e8edf8; --body-text:rgba(232,237,248,0.88);
+  --muted:rgba(232,237,248,0.55); --faint:rgba(232,237,248,0.32);
+  --grid:rgba(120,200,120,0.05);
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--void);color:var(--bone);font-family:"Barlow",sans-serif;font-weight:300;overflow-x:hidden;cursor:none}
+body::before{content:"";position:fixed;inset:0;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:48px 48px;pointer-events:none;z-index:0}
+body::after{content:"";position:fixed;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 50%,transparent 40%,rgba(4,5,10,.65) 100%);pointer-events:none;z-index:0}
+
+#cur{position:fixed;width:5px;height:5px;background:var(--phosphor);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);mix-blend-mode:screen}
+#cur-r{position:fixed;width:24px;height:24px;border:1px solid rgba(120,200,120,.5);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:all .18s}
+
+/* ══ HERO ══ */
+.hero{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:6rem 5rem;max-width:1400px;margin:0 auto}
+@media(max-width:900px){.hero{padding:4rem 2rem}}
+
+.hero-tag{font-family:"JetBrains Mono",monospace;font-size:.72rem;letter-spacing:.45em;color:var(--phosphor);text-transform:uppercase;margin-bottom:1rem;display:flex;align-items:center;gap:.75rem;opacity:0;animation:up 1s ease .05s forwards}
+.hero-tag::before{content:"";width:20px;height:1px;background:var(--phosphor)}
+
+.hero-headline{font-family:"Cormorant Garamond",serif;font-weight:300;font-size:clamp(3.5rem,8vw,8rem);line-height:.88;letter-spacing:-.02em;margin-bottom:1rem;opacity:0;animation:up 1.2s ease .15s forwards;max-width:920px}
+.hero-headline .nouri{color:var(--nouri);font-style:italic}
+.hero-headline .dash{color:var(--phosphor-dim)}
+.hero-headline .iaerau{color:var(--iaerau);font-style:italic}
+
+.hero-definition{font-family:"JetBrains Mono",monospace;font-size:clamp(.76rem,1.1vw,.85rem);color:var(--phosphor);line-height:1.75;padding:.9rem 1.2rem;border-left:2px solid var(--phosphor);background:var(--phosphor-glow);margin-bottom:1.6rem;max-width:760px;opacity:0;animation:up 1s ease .28s forwards}
+
+.hero-body{font-size:clamp(.98rem,1.5vw,1.08rem);line-height:1.95;color:var(--body-text);max-width:640px;margin-bottom:1.5rem;opacity:0;animation:up 1s ease .38s forwards}
+
+.hero-audience{font-family:"JetBrains Mono",monospace;font-size:.68rem;letter-spacing:.25em;color:var(--phosphor-dim);text-transform:uppercase;margin-bottom:2rem;opacity:0;animation:up 1s ease .46s forwards}
+
+.ctas{display:flex;flex-direction:column;gap:.65rem;max-width:460px;opacity:0;animation:up 1s ease .56s forwards}
+.btn-p{display:block;font-family:"Barlow",sans-serif;font-weight:600;font-size:.78rem;letter-spacing:.22em;text-transform:uppercase;padding:1.05rem 2rem;background:var(--phosphor);color:var(--void);text-decoration:none;text-align:center;transition:all .25s;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%)}
+.btn-p:hover{box-shadow:0 0 40px rgba(120,200,120,.4);transform:translateY(-2px)}
+.btn-s{display:block;font-family:"Barlow",sans-serif;font-weight:500;font-size:.75rem;letter-spacing:.2em;text-transform:uppercase;padding:.95rem 2rem;background:transparent;color:var(--phosphor);text-decoration:none;text-align:center;border:1px solid var(--border-b);transition:all .25s}
+.btn-s:hover{background:var(--phosphor-glow);border-color:var(--phosphor)}
+.cta-trust{font-family:"JetBrains Mono",monospace;font-size:.62rem;letter-spacing:.14em;color:var(--faint);text-transform:uppercase;text-align:center}
+.cta-trust span{color:var(--phosphor-dim)}
+.cta-note{font-family:"JetBrains Mono",monospace;font-size:.58rem;letter-spacing:.11em;color:rgba(120,200,120,.34);text-transform:uppercase;text-align:center}
+
+/* ══ HEMISPHERE DIAGRAM ══ */
+.hemi-section{position:relative;z-index:1;padding:2rem 2rem 4rem;display:flex;justify-content:center}
+.hemi-wrap{position:relative;width:100%;max-width:960px;margin:0 auto}
+#hemiCanvas{width:100%;display:block}
+.hemi-labels{display:flex;justify-content:space-between;align-items:flex-start;max-width:960px;margin:1.25rem auto 0;padding:0 .5rem}
+.hl{font-family:"JetBrains Mono",monospace;font-size:.72rem;letter-spacing:.22em;text-transform:uppercase}
+.hl.n{color:var(--nouri)}.hl.i{color:var(--iaerau)}
+.hl-sub{font-size:.6rem;opacity:.65;margin-top:.3rem;letter-spacing:.1em;line-height:1.55}
+.hemi-center{text-align:center}
+.hemi-center .ev{font-family:"JetBrains Mono",monospace;font-size:.65rem;letter-spacing:.2em;color:var(--phosphor);text-transform:uppercase}
+.hemi-center .eb{font-family:"JetBrains Mono",monospace;font-size:.56rem;color:var(--phosphor-dim);margin-top:.2rem}
+
+/* RULE */
+.rule{width:100%;height:1px;background:linear-gradient(90deg,transparent,rgba(120,200,120,.2),transparent);position:relative;z-index:1}
+
+/* EYEBROW */
+.s-ey{font-family:"JetBrains Mono",monospace;font-size:.7rem;letter-spacing:.45em;color:var(--phosphor);text-transform:uppercase;margin-bottom:2rem;display:flex;align-items:center;gap:1rem}
+.s-ey::after{content:"";flex:0 0 50px;height:1px;background:rgba(120,200,120,.3)}
+.s-ey.center{justify-content:center}.s-ey.center::before{content:"";flex:0 0 50px;height:1px;background:rgba(120,200,120,.3)}
+
+/* S-HEADLINE */
+.s-h{font-family:"Cormorant Garamond",serif;font-size:clamp(2.5rem,6vw,5.5rem);font-weight:300;line-height:.92;margin-bottom:1.75rem}
+.s-h em{font-style:italic;color:var(--phosphor)}
+
+/* ══ WHAT IT IS ══ */
+.s-what{position:relative;z-index:1;padding:7rem 2rem}
+.what-inner{max-width:1150px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:6rem;align-items:start}
+@media(max-width:900px){.what-inner{grid-template-columns:1fr;gap:3rem}}
+.what-copy{font-size:1rem;line-height:1.95;color:var(--body-text)}
+.what-copy p+p{margin-top:1.1rem}
+
+.comp-stack{display:flex;flex-direction:column;gap:.7rem}
+.comp-row{display:flex;align-items:flex-start;gap:1rem;padding:.9rem 1.1rem;border:1px solid var(--border);background:var(--phosphor-glow);transition:all .25s}
+.comp-row:hover{border-color:var(--border-b);background:rgba(120,200,120,.05)}
+.cdot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:.3rem}
+.cdot.n{background:var(--nouri);box-shadow:0 0 6px var(--nouri)}
+.cdot.i{background:var(--iaerau);box-shadow:0 0 6px var(--iaerau)}
+.cdot.s{background:var(--phosphor);box-shadow:0 0 6px var(--phosphor)}
+.comp-name{font-family:"JetBrains Mono",monospace;font-size:.72rem;letter-spacing:.08em;color:var(--bone);margin-bottom:.2rem}
+.comp-file{font-family:"JetBrains Mono",monospace;font-size:.58rem;color:var(--faint);display:block;margin-bottom:.22rem}
+.comp-desc{font-size:.83rem;color:var(--muted);line-height:1.6}
+
+/* ══ CAPABILITIES BULLETS ══ */
+.s-caps{background:var(--deep);padding:7rem 2rem;position:relative;z-index:1}
+.s-caps::before,.s-caps::after{content:"";position:absolute;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(120,200,120,.18),transparent)}
+.s-caps::before{top:0}.s-caps::after{bottom:0}
+.caps-inner{max-width:1100px;margin:0 auto}
+.caps-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-top:2.5rem}
+@media(max-width:900px){.caps-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:550px){.caps-grid{grid-template-columns:1fr}}
+.cap-card{background:var(--card);border:1px solid var(--border);padding:1.5rem;position:relative;overflow:hidden;transition:all .3s}
+.cap-card::before{content:"";position:absolute;top:0;left:0;width:2px;height:0;background:var(--phosphor);transition:height .4s}
+.cap-card:hover{border-color:var(--border-b)}.cap-card:hover::before{height:100%}
+.cap-icon{font-family:"JetBrains Mono",monospace;font-size:1.4rem;color:rgba(120,200,120,.25);margin-bottom:.6rem;font-weight:700}
+.cap-title{font-family:"Cormorant Garamond",serif;font-size:.95rem;font-weight:600;color:var(--bone);margin-bottom:.4rem}
+.cap-desc{font-size:.82rem;line-height:1.65;color:var(--body-text)}
+.cap-spec{margin-top:.65rem;font-family:"JetBrains Mono",monospace;font-size:.56rem;letter-spacing:.1em;color:var(--phosphor-dim);text-transform:uppercase;padding-top:.55rem;border-top:1px solid var(--border)}
+
+/* ══ ALIVE MODE ══ */
+.s-alive{padding:7rem 2rem;position:relative;z-index:1}
+.alive-inner{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:start}
+@media(max-width:900px){.alive-inner{grid-template-columns:1fr;gap:3rem}}
+
+.alive-copy p{font-size:1rem;line-height:1.92;color:var(--body-text);margin-bottom:1rem}
+
+.loop-flow{display:flex;flex-direction:column;gap:.5rem;margin-top:1rem}
+.loop-step{display:flex;align-items:flex-start;gap:.85rem;padding:.8rem 1rem;border:1px solid var(--border);background:var(--phosphor-glow);position:relative}
+.loop-step::before{content:"";position:absolute;top:0;left:0;bottom:0;width:2px;background:var(--phosphor);opacity:.3}
+.loop-n{font-family:"JetBrains Mono",monospace;font-size:.65rem;font-weight:700;color:var(--phosphor);flex-shrink:0;min-width:20px;margin-top:.08rem}
+.loop-body{}
+.loop-title{font-family:"JetBrains Mono",monospace;font-size:.7rem;letter-spacing:.06em;color:var(--bone);margin-bottom:.18rem}
+.loop-desc{font-size:.82rem;color:var(--muted);line-height:1.5}
+.loop-file{font-family:"JetBrains Mono",monospace;font-size:.55rem;color:var(--faint);margin-top:.12rem}
+
+/* ══ THREE MODES ══ */
+.s-modes{background:var(--deep);padding:7rem 2rem;position:relative;z-index:1}
+.s-modes::before,.s-modes::after{content:"";position:absolute;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(120,200,120,.18),transparent)}
+.s-modes::before{top:0}.s-modes::after{bottom:0}
+.modes-inner{max-width:1050px;margin:0 auto}
+.modes-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem;margin-top:3rem}
+@media(max-width:700px){.modes-grid{grid-template-columns:1fr}}
+.mode-card{border:1px solid;padding:2rem;position:relative;transition:all .3s}
+.mode-card.m1{border-color:rgba(120,200,120,.22);background:rgba(120,200,120,.03)}
+.mode-card.m2{border-color:rgba(167,139,250,.22);background:rgba(167,139,250,.03)}
+.mode-card.m3{border-color:rgba(56,189,248,.22);background:rgba(56,189,248,.03)}
+.mode-card:hover{transform:translateY(-4px)}
+.mode-tag{font-family:"JetBrains Mono",monospace;font-size:.6rem;letter-spacing:.3em;text-transform:uppercase;margin-bottom:.85rem;padding:.25rem .7rem;display:inline-block;border:1px solid}
+.mode-card.m1 .mode-tag{color:var(--phosphor);border-color:rgba(120,200,120,.35)}
+.mode-card.m2 .mode-tag{color:var(--nouri);border-color:rgba(167,139,250,.35)}
+.mode-card.m3 .mode-tag{color:var(--iaerau);border-color:rgba(56,189,248,.35)}
+.mode-value{font-family:"JetBrains Mono",monospace;font-size:.65rem;letter-spacing:.12em;text-transform:uppercase;margin-bottom:.4rem;opacity:.65}
+.mode-card.m1 .mode-value{color:var(--phosphor)}
+.mode-card.m2 .mode-value{color:var(--nouri)}
+.mode-card.m3 .mode-value{color:var(--iaerau)}
+.mode-title{font-family:"Cormorant Garamond",serif;font-size:1.25rem;font-weight:600;color:var(--bone);margin-bottom:.5rem}
+.mode-desc{font-size:.88rem;line-height:1.78;color:var(--body-text)}
+.mode-gates{margin-top:.9rem;font-family:"JetBrains Mono",monospace;font-size:.58rem;letter-spacing:.08em;color:var(--faint);line-height:1.8;border-top:1px solid var(--border);padding-top:.75rem}
+.mode-gates strong{color:var(--phosphor-dim)}
+
+/* ══ SAFETY ══ */
+.s-safety{padding:7rem 2rem;position:relative;z-index:1}
+.safety-inner{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:start}
+@media(max-width:900px){.safety-inner{grid-template-columns:1fr;gap:3rem}}
+.safety-body{font-size:1rem;line-height:1.92;color:var(--body-text)}
+.safety-body p+p{margin-top:1rem}
+
+.gates-list{display:flex;flex-direction:column;gap:.7rem}
+.gate-row{display:grid;grid-template-columns:auto 1fr;gap:.9rem;align-items:start;padding:.85rem 1rem;border:1px solid var(--border);background:var(--phosphor-glow)}
+.gstatus{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:.35rem}
+.gstatus.on{background:var(--phosphor);box-shadow:0 0 5px var(--phosphor)}
+.gstatus.gated{background:#f59e0b;box-shadow:0 0 5px #f59e0b}
+.gstatus.off{background:rgba(239,68,68,.6)}
+.gate-name{font-family:"JetBrains Mono",monospace;font-size:.68rem;letter-spacing:.1em;color:var(--bone);margin-bottom:.2rem}
+.gate-desc{font-size:.82rem;color:var(--muted);line-height:1.5}
+
+/* ══ SCOPE CONSTRAINTS ══ */
+.s-scope{background:var(--deep);padding:7rem 2rem;position:relative;z-index:1}
+.s-scope::before,.s-scope::after{content:"";position:absolute;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(120,200,120,.18),transparent)}
+.s-scope::before{top:0}.s-scope::after{bottom:0}
+.scope-inner{max-width:1000px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:start}
+@media(max-width:700px){.scope-inner{grid-template-columns:1fr;gap:2rem}}
+.scope-block{padding:2rem;border:1px solid;position:relative}
+.scope-block.docs{border-color:rgba(120,200,120,.25);background:rgba(120,200,120,.04)}
+.scope-block.code{border-color:rgba(56,189,248,.22);background:rgba(56,189,248,.03)}
+.scope-label{font-family:"JetBrains Mono",monospace;font-size:.62rem;letter-spacing:.28em;text-transform:uppercase;margin-bottom:.85rem;padding:.22rem .65rem;display:inline-block;border:1px solid}
+.scope-block.docs .scope-label{color:var(--phosphor);border-color:rgba(120,200,120,.35)}
+.scope-block.code .scope-label{color:var(--iaerau);border-color:rgba(56,189,248,.35)}
+.scope-title{font-family:"Cormorant Garamond",serif;font-size:1.1rem;font-weight:600;color:var(--bone);margin-bottom:.65rem}
+.scope-paths{font-family:"JetBrains Mono",monospace;font-size:.68rem;letter-spacing:.05em;color:var(--muted);line-height:1.9;display:flex;flex-direction:column;gap:.2rem}
+.scope-paths span{color:var(--phosphor);opacity:.75}
+.scope-desc{font-size:.85rem;color:var(--body-text);line-height:1.7;margin-top:.75rem}
+.scope-note{font-family:"JetBrains Mono",monospace;font-size:.6rem;letter-spacing:.15em;color:var(--faint);text-transform:uppercase;margin-top:.5rem}
+
+/* ══ PERSISTENCE ══ */
+.s-persist{padding:7rem 2rem;position:relative;z-index:1}
+.persist-inner{max-width:1050px;margin:0 auto}
+.persist-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.1rem;margin-top:2.5rem}
+@media(max-width:700px){.persist-grid{grid-template-columns:1fr}}
+.persist-card{background:var(--card);border:1px solid var(--border);padding:1.5rem;transition:all .25s;position:relative;overflow:hidden}
+.persist-card::after{content:"";position:absolute;bottom:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--nouri),var(--phosphor),var(--iaerau));transform:scaleX(0);transform-origin:left;transition:transform .4s}
+.persist-card:hover{border-color:var(--border-b)}.persist-card:hover::after{transform:scaleX(1)}
+.persist-table{font-family:"JetBrains Mono",monospace;font-size:.78rem;color:var(--phosphor);margin-bottom:.5rem;letter-spacing:.06em}
+.persist-title{font-family:"Cormorant Garamond",serif;font-size:.95rem;font-weight:600;color:var(--bone);margin-bottom:.4rem}
+.persist-desc{font-size:.84rem;line-height:1.68;color:var(--body-text)}
+
+/* ══ WHO ══ */
+.s-who{position:relative;z-index:1;padding:7rem 2rem;text-align:center}
+.who-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin-top:3rem;text-align:left;max-width:900px;margin-left:auto;margin-right:auto}
+@media(max-width:600px){.who-grid{grid-template-columns:1fr}}
+.who-card{padding:1.6rem;border:1px solid var(--border);background:var(--phosphor-glow);transition:all .25s}
+.who-card:hover{border-color:var(--border-b)}
+.who-title{font-family:"Cormorant Garamond",serif;font-size:1rem;font-weight:600;color:var(--bone);margin-bottom:.5rem}
+.who-desc{font-size:.88rem;line-height:1.72;color:var(--body-text)}
+
+/* ══ QUOTE ══ */
+.s-quote{padding:7rem 2rem;text-align:center;position:relative;z-index:1}
+.big-q{font-family:"Cormorant Garamond",serif;font-style:italic;font-weight:300;font-size:clamp(1.6rem,3.5vw,2.8rem);line-height:1.45;color:var(--bone);max-width:880px;margin:0 auto 2rem}
+.big-q strong{font-style:normal;font-weight:600;color:var(--phosphor)}
+.q-attr{font-family:"JetBrains Mono",monospace;font-size:.68rem;letter-spacing:.35em;color:var(--phosphor-dim);text-transform:uppercase}
+.p-line{width:60px;height:1px;background:linear-gradient(90deg,var(--nouri),var(--phosphor),var(--iaerau));margin:2rem auto;box-shadow:0 0 8px rgba(120,200,120,.35)}
+
+/* ══ FINAL CTA ══ */
+.s-final{background:var(--deep);padding:9rem 2rem;text-align:center;position:relative;overflow:hidden;z-index:1}
+.s-final::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(120,200,120,.3),transparent)}
+.f-glow{position:absolute;bottom:-200px;left:50%;transform:translateX(-50%);width:900px;height:500px;background:radial-gradient(ellipse,rgba(120,200,120,.08) 0%,transparent 70%);pointer-events:none}
+.f-headline{font-family:"Cormorant Garamond",serif;font-size:clamp(2.5rem,6vw,6rem);font-weight:300;line-height:.88;margin-bottom:1.5rem}
+.f-headline em{font-style:italic;color:var(--phosphor)}
+.f-body{font-size:1rem;line-height:1.88;color:var(--body-text);max-width:540px;margin:0 auto 3rem}
+.price-note{font-family:"JetBrains Mono",monospace;font-size:.68rem;letter-spacing:.28em;color:var(--phosphor-dim);text-transform:uppercase;margin-top:.9rem}
+.mod-note{font-family:"JetBrains Mono",monospace;font-size:.58rem;letter-spacing:.12em;color:rgba(120,200,120,.34);text-transform:uppercase;margin-top:.55rem}
+
+/* VERCEL CAVEAT */
+.vercel-note{font-family:"JetBrains Mono",monospace;font-size:.6rem;letter-spacing:.12em;color:rgba(232,237,248,.28);text-transform:uppercase;margin-top:1.2rem;padding-top:.8rem;border-top:1px solid var(--border);max-width:540px;margin-left:auto;margin-right:auto;line-height:1.7}
+
+footer{padding:2.5rem 4rem;border-top:1px solid rgba(120,200,120,.1);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;position:relative;z-index:1}
+.f-brand{font-family:"Cormorant Garamond",serif;font-size:1.05rem;color:rgba(232,237,248,.28);letter-spacing:.05em}
+.f-links{display:flex;gap:2rem}
+.f-links a{font-family:"JetBrains Mono",monospace;font-size:.62rem;letter-spacing:.18em;color:rgba(232,237,248,.28);text-decoration:none;text-transform:uppercase;transition:color .2s}
+.f-links a:hover{color:var(--phosphor)}
+
+.rv{opacity:0;transform:translateY(32px);transition:opacity .9s ease,transform .9s ease}
+.rv.vis{opacity:1;transform:translateY(0)}
+.d1{transition-delay:.1s}.d2{transition-delay:.2s}.d3{transition-delay:.3s}
+@keyframes up{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
+
+/* Accessibility */
+a:focus-visible, button:focus-visible { outline:2px solid rgba(120,200,120,.85); outline-offset:3px; }
+.skip-link{position:absolute;left:-999px;top:12px;background:var(--phosphor);color:var(--void);padding:.75rem 1rem;font-family:"JetBrains Mono",monospace;font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;z-index:99999}
+.skip-link:focus{left:12px}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  *{animation:none !important; transition:none !important}
+  #cur,#cur-r{display:none !important}
+}
+
+/* Touch devices: disable custom cursor */
+@media (pointer: coarse){
+  body{cursor:auto}
+  #cur,#cur-r{display:none}
+}
+
+
+@media(max-width:700px){footer{padding:2rem 1.5rem}}
+</style>
+<link rel="canonical" href="https://nouri-iaerau.com/brain/" />
+
+<style id="nia-hub-style">
+:root{
+  --nia-bg:#05070d;
+  --nia-text:#dce3f0;
+  --nia-muted:#7f8ba3;
+  --nia-card:#0c1320;
+  --nia-border:#16223a;
+  --nia-accent:#6be28c;
+  --nia-accent2:#59b8ff;
+  --nia-shadow: 0 10px 30px rgba(0,0,0,.35);
+  --nia-radius: 18px;
+}
+.nia-topbar{
+  position:sticky;
+  top:0;
+  z-index:50;
+  backdrop-filter: blur(12px);
+  background: rgba(5,7,13,.72);
+  border-bottom: 1px solid var(--nia-border);
+}
+.nia-wrap{ width:min(1180px, 92%); margin:0 auto; }
+.nia-topbar-inner{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:14px 0; gap:14px;
+}
+.nia-brand{ display:flex; align-items:center; gap:12px; min-width:220px; text-decoration:none; color:var(--nia-text); }
+.nia-mark{
+  width:38px; height:38px; border-radius:12px;
+  border:1px solid var(--nia-border);
+  background:
+    radial-gradient(circle at 30% 30%, rgba(107,226,140,.45), transparent 55%),
+    radial-gradient(circle at 70% 70%, rgba(89,184,255,.35), transparent 55%),
+    linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.02));
+  box-shadow: var(--nia-shadow);
+}
+.nia-brand-title{ display:flex; flex-direction:column; line-height:1.1; }
+.nia-brand-title strong{ font-weight:650; letter-spacing:.4px; font-size:14px; }
+.nia-brand-title span{
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size:12px; color: var(--nia-muted); letter-spacing:.8px; text-transform: uppercase;
+}
+.nia-tabs{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; justify-content:center; flex:1; }
+.nia-tab{
+  display:inline-flex; align-items:center; gap:10px;
+  padding:10px 12px; border-radius:999px;
+  border:1px solid var(--nia-border);
+  background: rgba(12,19,32,.6);
+  color: var(--nia-text);
+  text-decoration:none;
+  font-size:13px; letter-spacing:.3px;
+  transition: transform .12s ease, border-color .12s ease, background .12s ease;
+}
+.nia-tab:hover{ transform: translateY(-1px); border-color: rgba(89,184,255,.55); background: rgba(12,19,32,.9); }
+.nia-tab[data-active="true"]{ border-color: rgba(107,226,140,.7); background: rgba(107,226,140,.12); }
+.nia-dot{ width:8px; height:8px; border-radius:999px; background: rgba(127,139,163,.8); }
+.nia-tab[data-active="true"] .nia-dot{ background: rgba(107,226,140,.95); }
+.nia-actions{ display:flex; align-items:center; gap:10px; min-width:240px; justify-content:flex-end; flex-wrap:wrap; }
+.nia-btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:10px;
+  padding:10px 14px; border-radius:999px;
+  text-decoration:none; font-weight:650; font-size:13px; letter-spacing:.2px;
+  border:1px solid var(--nia-border);
+  background: rgba(12,19,32,.85);
+  color: var(--nia-text);
+  transition: transform .12s ease, border-color .12s ease, background .12s ease;
+  white-space:nowrap;
+}
+.nia-btn:hover{ transform: translateY(-1px); border-color: rgba(107,226,140,.45); }
+.nia-btn.primary{ background: var(--nia-accent); color:#000; border-color: rgba(107,226,140,.8); }
+.nia-btn.primary:hover{ border-color: rgba(107,226,140,1); background:#7df0a0; }
+.nia-footer{
+  border-top:1px solid var(--nia-border);
+  margin-top: 64px;
+  padding: 28px 0 44px;
+  color: var(--nia-muted);
+  font-size: 13px;
+}
+.nia-footer a{ color: rgba(220,227,240,.9); text-decoration:none; border-bottom:1px solid rgba(220,227,240,.25); }
+.nia-footer a:hover{ border-bottom-color: rgba(107,226,140,.8); }
+@media (prefers-reduced-motion: reduce){
+  .nia-tab, .nia-btn{ transition:none !important; }
+  .nia-tab:hover, .nia-btn:hover{ transform:none !important; }
+}
+@media (max-width: 520px){
+  .nia-topbar-inner{ padding:12px 0; }
+  .nia-brand{ min-width:auto; }
+  .nia-actions{ min-width:auto; }
+}
+</style>
+
+</head>
+<body>
+<header class="nia-topbar">
+  <div class="nia-wrap nia-topbar-inner">
+    <a class="nia-brand" href="/" aria-label="NOURI–IAERAU marketing hub home">
+      <div class="nia-mark" aria-hidden="true"></div>
+      <div class="nia-brand-title">
+        <strong>NOURI–IAERAU</strong>
+        <span>.COM — Modules</span>
+      </div>
+    </a>
+    <nav class="nia-tabs" aria-label="Landing tabs">
+      <a class="nia-tab" href="/" data-tab="hub" data-active="false"><span class="nia-dot" aria-hidden="true"></span>Hub</a>
+      <a class="nia-tab" href="/brain/" data-tab="brain" data-active="true"><span class="nia-dot" aria-hidden="true"></span>Brain</a>
+      <a class="nia-tab" href="/pba/" data-tab="pba" data-active="false"><span class="nia-dot" aria-hidden="true"></span>PBA</a>
+      <a class="nia-tab" href="/bf-ew/" data-tab="bfew" data-active="false"><span class="nia-dot" aria-hidden="true"></span>BF‑EW Workshop</a>
+    </nav>
+    <div class="nia-actions">
+      <a class="nia-btn" href="https://nouri-iaerau.ai/auth/login?next=%2Fpricing&utm_source=com&utm_campaign=brain_nav" rel="noopener">Pricing</a>
+      <a class="nia-btn primary" href="https://nouri-iaerau.ai/?utm_source=com&utm_campaign=brain_nav" rel="noopener">Enter OS</a>
+    </div>
+  </div>
+</header>
+
+<a class="skip-link" href="#architecture">Skip to content</a>
+<div id="cur"></div><div id="cur-r"></div>
+
+<!-- ══ HERO ══ -->
+<div style="position:relative;z-index:1">
+<div class="hero">
+  <p class="hero-tag">NOURI-IAERAU OS &nbsp;·&nbsp; The Brain</p>
+  <h1 class="hero-headline">
+    <span class="nouri">NOURI</span><span class="dash">–</span><span class="iaerau">IAERAU</span><br>The Brain
+  </h1>
+
+  <!-- Exact one-sentence definition from doc 2 -->
+  <p class="hero-definition">
+    A dual-hemisphere orchestration engine that runs missions, generates and validates patches, logs its behavior, snapshots state, and can roll back — operating in manual, assist, or auto modes.
+  </p>
+
+  <p class="hero-body">Not a chatbot. Not a prompt interface. The Brain is the execution and governance layer of the NOURI-IAERAU OS — a runtime that keeps the system alive, plans structured missions, constrains its own autonomy by file scope, and maintains a full audit trail of every action it takes.</p>
+
+  <p class="hero-audience">For Builders · Technical Operators · AI-Curious Founders · OS Power Users</p>
+
+  <div class="ctas">
+    <a href="https://nouri-iaerau.ai/auth/login?next=%2Fpricing&utm_source=com&utm_campaign=brain_cta" class="btn-p" target="_blank" rel="noopener noreferrer">Enter the OS — $29 / Month</a>
+    <a href="#architecture" class="btn-s">Explore Brain Architecture →</a>
+    <p class="cta-trust">Instant access &nbsp;<span>·</span>&nbsp; All modules &nbsp;<span>·</span>&nbsp; Cancel anytime &nbsp;<span>·</span>&nbsp; Browser-based</p>
+    <p class="cta-note">BF-EW Workshop · PBA Module · Eye-Tech · Guest Life · All future modules included</p>
+  </div>
+</div>
+</div>
+
+<!-- ══ HEMISPHERE DIAGRAM ══ -->
+<div class="hemi-section rv">
+  <div class="hemi-wrap">
+    <canvas id="hemiCanvas" height="240" aria-label="NOURI and IAERAU hemispheres diagram" role="img"></canvas>
+    <div class="hemi-labels">
+      <div class="hl n">
+        NOURI
+        <div class="hl-sub">Consciousness evolution<br>Memory integration<br>Mission-driven task proposal</div>
+      </div>
+      <div class="hemi-center">
+        <div class="ev">Event Bus</div>
+        <div class="eb">lib/brain/ &nbsp;·&nbsp; /api/brain/*</div>
+      </div>
+      <div class="hl i" style="text-align:right">
+        IAERAU
+        <div class="hl-sub">Autonomous code generation<br>Mission-aware execution<br>Client intelligence layer</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="rule"></div>
+
+<!-- ══ WHAT IT'S MADE OF ══ -->
+<section class="s-what" id="architecture">
+  <div class="what-inner rv">
+    <div>
+      <p class="s-ey">Architecture</p>
+      <h2 class="s-h">Built from<br><em>OS-grade</em><br>primitives</h2>
+      <div class="what-copy">
+        <p>The Brain is not a wrapper around a language model. It is a governed orchestration engine composed of discrete, auditable subsystems — each with an explicit role, persistence layer, and safety gate.</p>
+        <p>At runtime, a brain bus receives signals from OS labs: <code style="font-family:'JetBrains Mono',monospace;font-size:.83em;color:var(--phosphor-dim)">mount · unmount · error · metric · action</code>. These signals update active lab tracking, recent errors, and per-lab health metrics — giving the Brain live situational awareness of what is running and how it is performing.</p>
+        <p>NOURI periodically generates context suggestions when labs are active. IAERAU drives autonomous codegen and mission-aware execution. Together they form a runtime coordinator governed by explicit env flags and route guards.</p>
+      </div>
+    </div>
+    <div class="comp-stack rv d1">
+      <div class="comp-row">
+        <div class="cdot n"></div>
+        <div>
+          <div class="comp-name">NOURI Hemisphere</div>
+          <span class="comp-file">lib/brain/nouri.ts · lib/brain/hemispheres.ts</span>
+          <div class="comp-desc">Consciousness evolution tracking, memory integration, mission-driven task proposal. The reflective hemisphere — accumulates context, proposes next actions from lab signals.</div>
+        </div>
+      </div>
+      <div class="comp-row">
+        <div class="cdot i"></div>
+        <div>
+          <div class="comp-name">IAERAU Hemisphere</div>
+          <span class="comp-file">lib/brain/iaerau.ts · lib/brain/types.ts</span>
+          <div class="comp-desc">Autonomous code generation and mission-aware execution. The active hemisphere — evaluates proposals, executes bounded missions, enforces governance gates.</div>
+        </div>
+      </div>
+      <div class="comp-row">
+        <div class="cdot s"></div>
+        <div>
+          <div class="comp-name">Brain Singleton + Genesis Snapshot</div>
+          <span class="comp-file">lib/brain/initBrain.ts · lib/brain/snapshots/initBaselineSnapshot.ts</span>
+          <div class="comp-desc">On startup: registers default missions, ensures a baseline "genesis" snapshot exists in Supabase. Anchors all rollback diffs and mission planning evolution tracking.</div>
+        </div>
+      </div>
+      <div class="comp-row">
+        <div class="cdot s"></div>
+        <div>
+          <div class="comp-name">Dual Mission System</div>
+          <span class="comp-file">lib/brain/missions.ts · Supabase: brain_missions</span>
+          <div class="comp-desc">Two layers: (A) runtime autonomy missions with lifecycle idle→active→cooldown, rate limits, and risk gates; (B) Supabase-backed planning missions with status new→in_progress→completed→rejected and hard UUID deduplication.</div>
+        </div>
+      </div>
+      <div class="comp-row">
+        <div class="cdot i"></div>
+        <div>
+          <div class="comp-name">Codegen + Apply Pipeline</div>
+          <span class="comp-file">app/api/brain/codegen/ · app/api/brain/codegen/apply/</span>
+          <div class="comp-desc">Generate staged patches → review → apply. Separate API calls, separate route guards. The Brain never auto-applies unless BRAIN_ALLOW_AUTO_APPLY=true and mission policy permits it.</div>
+        </div>
+      </div>
+      <div class="comp-row">
+        <div class="cdot n"></div>
+        <div>
+          <div class="comp-name">Rollback Engine</div>
+          <span class="comp-file">lib/brain/rollback.ts · brain_rollback_snapshots</span>
+          <div class="comp-desc">Snapshot-based recovery: resolves snapshot by ID, verifies existence, restores files, prunes forward codegen_history newer than the snapshot timestamp, logs rollback lifecycle to brain_logs.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="rule"></div>
+
+<!-- ══ CAPABILITY BULLETS ══ -->
+<section class="s-caps" id="capabilities">
+  <div class="caps-inner rv">
+    <p class="s-ey">Implemented Capabilities</p>
+    <h2 class="s-h">What the Brain<br><em>Actually Does</em></h2>
+    <div class="caps-grid">
+      <div class="cap-card">
+        <div class="cap-icon">⬡</div>
+        <div class="cap-title">Dual-Hemisphere Cognition</div>
+        <div class="cap-desc">NOURI and IAERAU are separate roles with real coordination — not a single blob agent. Each has a defined function in the mission and execution lifecycle.</div>
+        <div class="cap-spec">lib/brain/hemispheres.ts</div>
+      </div>
+      <div class="cap-card">
+        <div class="cap-icon">⬡</div>
+        <div class="cap-title">Alive Mode Loop</div>
+        <div class="cap-desc">The fully autonomous execution cycle — acquires distributed apply lock, selects eligible missions (max 3/loop), validates constraints, applies with rollback hooks, releases lock in finally.</div>
+        <div class="cap-spec">app/api/brain/autonomy/loop/route.ts</div>
+      </div>
+      <div class="cap-card">
+        <div class="cap-icon">⬡</div>
+        <div class="cap-title">Distributed Apply Lock</div>
+        <div class="cap-desc">Prevents concurrent apply/rollback collisions during autonomous operation. Lock acquired before any mutation, released in finally block regardless of outcome.</div>
+        <div class="cap-spec">Alive Mode · loop/route.ts</div>
+      </div>
+      <div class="cap-card">
+        <div class="cap-icon">⬡</div>
+        <div class="cap-title">Mission Rate Limits + Risk Gates</div>
+        <div class="cap-desc">Every mission defines allowed file roots, risk level, tasks/hour ceiling, dry-run enforcement, and doc auto-apply policy. Autonomy runs bounded missions — not unbounded tasks.</div>
+        <div class="cap-spec">lib/brain/missions.ts · lifecycle: idle→active→cooldown</div>
+      </div>
+      <div class="cap-card">
+        <div class="cap-icon">⬡</div>
+        <div class="cap-title">Constrained File Scope</div>
+        <div class="cap-desc">Autonomy is bounded by explicit allowed roots — docs-only tier or code-tier. The Brain cannot write to arbitrary paths. Scope is part of mission policy, not an afterthought.</div>
+        <div class="cap-spec">docs/ · .brain-sandbox/ · app/ · lib/ · components/</div>
+      </div>
+      <div class="cap-card">
+        <div class="cap-icon">⬡</div>
+        <div class="cap-title">Snapshot + Rollback</div>
+        <div class="cap-desc">Restore the system to a prior snapshot state and prune forward codegen_history. Genesis snapshot created at startup. Rollback is architecture — not a recovery afterthought.</div>
+        <div class="cap-spec">lib/brain/rollback.ts · brain_rollback_snapshots</div>
+      </div>
+      <div class="cap-card">
+        <div class="cap-icon">⬡</div>
+        <div class="cap-title">Kill Switch Layer</div>
+        <div class="cap-desc">An ops emergency stop pattern (requireNotKilled) blocks filesystem apply routes at runtime. One call halts all mutation operations instantly.</div>
+        <div class="cap-spec">lib/ops/routeGuards.ts · fs/apply/route.ts</div>
+      </div>
+      <div class="cap-card">
+        <div class="cap-icon">⬡</div>
+        <div class="cap-title">Full Audit Trail</div>
+        <div class="cap-desc">brain_logs records every event — brain_snapshots anchor rollback diffs — codegen_history persists every patch run — audit events log fs.apply operations for accountability.</div>
+        <div class="cap-spec">brain_logs · codegen_history · audit events</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="rule"></div>
+
+<!-- ══ ALIVE MODE LOOP ══ -->
+<section class="s-alive" id="alive-mode">
+  <div class="alive-inner rv">
+    <div class="alive-copy">
+      <p class="s-ey">Alive Mode</p>
+      <h2 class="s-h">The Autonomy<br><em>Execution Cycle</em></h2>
+      <p>When mode is set to <code style="font-family:'JetBrains Mono',monospace;font-size:.83em;color:var(--iaerau)">auto</code>, the Brain runs a complete Alive Mode loop on each cycle. This is not a simulation — it is a real execution chain with locks, constraint validation, rollback hooks, and structured logging at every phase.</p>
+      <p>The loop is bounded: maximum 3 missions per run. Mission selection is governed by eligibility — lifecycle state, rate limits, risk level, and allowed file roots must all align before a mission is selected. Nothing outside those constraints runs.</p>
+      <p>Optional capabilities — mission seeding, recurrence, feedback loops, and web tools — are flag-controlled. All disabled by default. The loop is designed to be extended, not assumed to do everything at once.</p>
+    </div>
+    <div class="loop-flow rv d1">
+      <div class="loop-step">
+        <div class="loop-n">01</div>
+        <div class="loop-body">
+          <div class="loop-title">Acquire Distributed Apply Lock</div>
+          <div class="loop-desc">Prevents concurrent apply/rollback collisions. Released in finally regardless of outcome.</div>
+          <div class="loop-file">loop/route.ts · distributed mutex</div>
+        </div>
+      </div>
+      <div class="loop-step">
+        <div class="loop-n">02</div>
+        <div class="loop-body">
+          <div class="loop-title">Run Autonomy Tick / Plan</div>
+          <div class="loop-desc">Brain evaluates current state. Seeds missions if none exist (when flag enabled). Applies feedback from recent outcomes.</div>
+          <div class="loop-file">brain_missions · mission seeding flag</div>
+        </div>
+      </div>
+      <div class="loop-step">
+        <div class="loop-n">03</div>
+        <div class="loop-body">
+          <div class="loop-title">Select Eligible Missions (max 3)</div>
+          <div class="loop-desc">Filters by lifecycle state, rate limits, risk gating, and allowed file roots. Bounded — not unbounded.</div>
+          <div class="loop-file">lib/brain/missions.ts · risk + root constraints</div>
+        </div>
+      </div>
+      <div class="loop-step">
+        <div class="loop-n">04</div>
+        <div class="loop-body">
+          <div class="loop-title">Validate Constraints + Apply with Rollback Hooks</div>
+          <div class="loop-desc">File scope validated against mission's allowed roots. Rollback hooks registered before any write occurs.</div>
+          <div class="loop-file">routeGuards · lib/brain/rollback.ts</div>
+        </div>
+      </div>
+      <div class="loop-step">
+        <div class="loop-n">05</div>
+        <div class="loop-body">
+          <div class="loop-title">Persist Structured Logs for All Phases</div>
+          <div class="loop-desc">Every phase — planning, selection, apply, rollback — logged to brain_logs with timestamps, outcomes, and subsystem attribution.</div>
+          <div class="loop-file">brain_logs · codegen_history · audit events</div>
+        </div>
+      </div>
+      <div class="loop-step">
+        <div class="loop-n">06</div>
+        <div class="loop-body">
+          <div class="loop-title">Release Lock</div>
+          <div class="loop-desc">Distributed apply lock released in finally block. Next cycle can begin after cooldown.</div>
+          <div class="loop-file">loop/route.ts · cooldownMs · brain_state autonomy_control</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="rule"></div>
+
+<!-- ══ THREE MODES ══ -->
+<section class="s-modes" id="modes">
+  <div class="modes-inner rv">
+    <p class="s-ey center">Autonomy Control</p>
+    <h2 class="s-h" style="text-align:center">Three Modes.<br><em>One Persisted Switch.</em></h2>
+    <p style="font-size:1rem;line-height:1.88;color:var(--body-text);max-width:700px;margin:1rem auto 0;text-align:center">Autonomy mode is a persisted state stored in Supabase <code style="font-family:'JetBrains Mono',monospace;font-size:.83em;color:var(--phosphor-dim)">brain_state</code> under key <code style="font-family:'JetBrains Mono',monospace;font-size:.83em;color:var(--phosphor-dim)">autonomy_control</code>. Switching modes requires admin access. It persists across sessions.</p>
+
+    <div class="modes-grid">
+      <div class="mode-card m1">
+        <span class="mode-tag">Mode 01</span>
+        <div class="mode-value">mode: "manual"</div>
+        <div class="mode-title">Manual</div>
+        <div class="mode-desc">No autonomous loop action. Human-driven entirely. Generate proposals, review staged changes, apply explicitly. Nothing runs without direct instruction. Full visibility, zero surprise.</div>
+        <div class="mode-gates">
+          <strong>State:</strong> enabled: false or mode: "manual"<br>
+          <strong>File:</strong> app/api/brain/autonomy/control/route.ts<br>
+          Stored in brain_state.autonomy_control
+        </div>
+      </div>
+      <div class="mode-card m2">
+        <span class="mode-tag">Mode 02</span>
+        <div class="mode-value">mode: "assist"</div>
+        <div class="mode-title">Assist</div>
+        <div class="mode-desc">Semi-autonomous support. Bounded tasks can run. The Brain assists — proposes, queues, supports — but apply still requires confirmation unless BRAIN_ALLOW_AUTO_APPLY is explicitly set. Implemented and UI-supported.</div>
+        <div class="mode-gates">
+          <strong>State:</strong> mode: "assist"<br>
+          <strong>Codegen:</strong> BRAIN_CODEGEN_SEMI_AUTONOMOUS=true<br>
+          Apply still gated unless BRAIN_ALLOW_AUTO_APPLY=true
+        </div>
+      </div>
+      <div class="mode-card m3">
+        <span class="mode-tag">Mode 03</span>
+        <div class="mode-value">mode: "auto"</div>
+        <div class="mode-title">Auto (Alive Mode)</div>
+        <div class="mode-desc">Full autonomy. Alive Mode loop executes missions — generates, validates, applies within constrained file scope, logs everything, rollback hooks active. Admin access required to enable.</div>
+        <div class="mode-gates">
+          <strong>State:</strong> mode: "auto" + enabled: true<br>
+          <strong>Gates:</strong> BRAIN_ALLOW_AUTO_APPLY=true<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;BRAIN_ALLOW_FILE_WRITES=true<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;admin route guard required
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="rule"></div>
+
+<!-- ══ SAFETY / GATES ══ -->
+<section class="s-safety" id="safety">
+  <div class="safety-inner rv">
+    <div>
+      <p class="s-ey">Safety Architecture</p>
+      <h2 class="s-h" style="font-size:clamp(2rem,4vw,3.5rem)">Explore Freely.<br><em>Rollback Always.</em></h2>
+      <div class="safety-body">
+        <p>Autonomy is not a black box. Every mutation endpoint is admin-guarded, environment-gated, logged, and can be disabled instantly via kill switch. The Brain operates inside explicit file-scope constraints at all times.</p>
+        <p>The rollback engine can restore the system to any prior snapshot state and prune forward codegen_history newer than that snapshot timestamp. The Brain is allowed to be aggressive in its proposals because undoing is as structured as applying.</p>
+        <p style="font-family:'JetBrains Mono',monospace;font-size:.72rem;letter-spacing:.1em;color:var(--phosphor-dim);margin-top:1.25rem;line-height:1.75">Note: File writing is disabled in Vercel serverless environments. When running on Vercel, the Brain operates in dry-run / read-only mode. File writes require a write-capable runtime (local or self-hosted).</p>
+      </div>
+    </div>
+    <div class="gates-list rv d1">
+      <div class="gate-row">
+        <div class="gstatus on"></div>
+        <div>
+          <div class="gate-name">Admin Route Guards</div>
+          <div class="gate-desc">All autonomy + apply + rollback endpoints require admin role authentication. Public codegen available only when BRAIN_ALLOW_PUBLIC_CODEGEN=true — apply still admin-only.</div>
+        </div>
+      </div>
+      <div class="gate-row">
+        <div class="gstatus on"></div>
+        <div>
+          <div class="gate-name">Kill Switch (requireNotKilled)</div>
+          <div class="gate-desc">Ops-level emergency stop blocks all filesystem apply routes at runtime instantly. One switch — all mutations halt. Implemented in lib/ops/routeGuards.ts.</div>
+        </div>
+      </div>
+      <div class="gate-row">
+        <div class="gstatus on"></div>
+        <div>
+          <div class="gate-name">Generate / Apply Separation</div>
+          <div class="gate-desc">Codegen and apply are always separate API calls behind separate route guards. The Brain never conflates proposal with execution.</div>
+        </div>
+      </div>
+      <div class="gate-row">
+        <div class="gstatus gated"></div>
+        <div>
+          <div class="gate-name">File Write Gate</div>
+          <div class="gate-desc">BRAIN_ALLOW_FILE_WRITES must be explicitly true. Attempts without this flag throw — no silent fallback. Disabled on Vercel serverless automatically.</div>
+        </div>
+      </div>
+      <div class="gate-row">
+        <div class="gstatus gated"></div>
+        <div>
+          <div class="gate-name">Auto-Apply + Auto-Heal Gates</div>
+          <div class="gate-desc">BRAIN_ALLOW_AUTO_APPLY and BRAIN_ALLOW_AUTO_HEAL are separate explicit switches. Disabled by default. Architecture supports both — neither activates without permission.</div>
+        </div>
+      </div>
+      <div class="gate-row">
+        <div class="gstatus on"></div>
+        <div>
+          <div class="gate-name">Governance Summary</div>
+          <div class="gate-desc">Live endpoint exposes all enabled gates, recent allow/block decisions from mission history, and current autonomy state. The Brain's logic is always inspectable.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="rule"></div>
+
+<!-- ══ CONSTRAINED FILE SCOPE ══ -->
+<section class="s-scope" id="scope">
+  <div style="max-width:1000px;margin:0 auto" class="rv">
+    <p class="s-ey center">Constrained Autonomy</p>
+    <h2 class="s-h" style="text-align:center;margin-bottom:2.5rem">The Brain<br><em>Knows Its Limits.</em></h2>
+    <div class="scope-inner">
+      <div class="scope-block docs">
+        <span class="scope-label">Tier 1 — Docs Only</span>
+        <div class="scope-title">Safe Exploration Mode</div>
+        <div class="scope-paths">
+          <span>docs/</span>
+          <span>.brain-sandbox/</span>
+        </div>
+        <div class="scope-desc">The most conservative tier. The Brain can generate and apply documentation changes and sandbox experiments. No production code paths touched. Default starting point for new autonomy configurations.</div>
+        <div class="scope-note">Risk: low · Default: dry-run unless doc auto-apply enabled by mission policy</div>
+      </div>
+      <div class="scope-block code">
+        <span class="scope-label">Tier 2 — Code Tier</span>
+        <div class="scope-title">Governed Code Operations</div>
+        <div class="scope-paths">
+          <span>app/</span>
+          <span>components/</span>
+          <span>lib/</span>
+          <span>hooks/</span>
+          <span>types/</span>
+          <span>config/</span>
+          <span>public/</span>
+          <span>styles/</span>
+          <span>scripts/</span>
+          <span>docs/</span>
+          <span>.brain-sandbox/</span>
+          <span>src/brain/</span>
+        </div>
+        <div class="scope-desc">Expanded roots for code-tier autonomy. Every path is explicit — the Brain cannot write to paths not on this list. Admin + env gates required to activate this tier.</div>
+        <div class="scope-note">Risk: elevated · Requires: BRAIN_ALLOW_FILE_WRITES=true + admin + rollback active</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="rule"></div>
+
+<!-- ══ PERSISTENCE / MEMORY ══ -->
+<section class="s-persist" id="memory">
+  <div class="persist-inner rv">
+    <p class="s-ey">Memory & Persistence</p>
+    <h2 class="s-h">The Brain<br><em>Remembers.</em></h2>
+    <div class="persist-grid">
+      <div class="persist-card">
+        <div class="persist-table">brain_state</div>
+        <div class="persist-title">OS Persistent Memory</div>
+        <div class="persist-desc">Authoritative state in Supabase — consciousness fields, relationship fields, autonomy_control mode. Write-gated. Reads never fallback silently. The durable mind state of the OS.</div>
+      </div>
+      <div class="persist-card">
+        <div class="persist-table">brain_logs</div>
+        <div class="persist-title">Event Audit Trail</div>
+        <div class="persist-desc">Structured event log for every action — what happened, when, why, which subsystem triggered it. Full audit accountability from every mission run.</div>
+      </div>
+      <div class="persist-card">
+        <div class="persist-table">brain_snapshots</div>
+        <div class="persist-title">Genesis + Rollback Anchors</div>
+        <div class="persist-desc">Baseline genesis snapshot created on startup. Subsequent snapshots anchor rollback diffs and mission evolution tracking. Each is a restorable state of the system.</div>
+      </div>
+      <div class="persist-card">
+        <div class="persist-table">codegen_history</div>
+        <div class="persist-title">Patch Run History</div>
+        <div class="persist-desc">Every codegen run payload persisted. Rollback prunes forward history newer than snapshot timestamp — so the Brain's applied history is always consistent with its snapshot state.</div>
+      </div>
+      <div class="persist-card">
+        <div class="persist-table">brain_missions</div>
+        <div class="persist-title">Planning Mission Records</div>
+        <div class="persist-desc">Supabase-backed planning missions with full status lifecycle and hard UUID deduplication — prevents duplicate missions across loops and reboots. Mission history accumulates into system intelligence.</div>
+      </div>
+      <div class="persist-card">
+        <div class="persist-table">prefs.ts + localStorage</div>
+        <div class="persist-title">Preference Learning</div>
+        <div class="persist-desc">Local preference learning for BF-EW and OS settings — promotes frequently changed settings into defaults after repeated changes. A concrete, implemented learning mechanism running client-side.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ WHO THIS IS FOR ══ -->
+<section class="s-who rv" id="who">
+  <p class="s-ey center">Who This Is For</p>
+  <h2 class="s-h" style="text-align:center">Operators.<br><em>Not prompt users.</em></h2>
+  <div class="who-grid">
+    <div class="who-card">
+      <div class="who-title">Builders & Founders</div>
+      <div class="who-desc">You want AI assistance that operates your system with a real execution model — missions, locks, scope constraints, audit trail. Not a chat window suggesting edits.</div>
+    </div>
+    <div class="who-card">
+      <div class="who-title">Technical Operators</div>
+      <div class="who-desc">You need auditable logs, explicit safety gates, constrained file scope, and a kill switch. A governed engine you can inspect — not a black box you have to trust blindly.</div>
+    </div>
+    <div class="who-card">
+      <div class="who-title">AI-Curious Architects</div>
+      <div class="who-desc">You want to understand what a real production AI governance layer looks like. The Brain's dual-hemisphere model, mission persistence, and rollback rails are a reference implementation.</div>
+    </div>
+    <div class="who-card">
+      <div class="who-title">OS Power Users</div>
+      <div class="who-desc">You are already in the OS using BF-EW or PBA. The Brain is the intelligence layer tying everything together — persistent memory, structured autonomy, safety-first evolution across all modules.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ QUOTE ══ -->
+<section class="s-quote rv" id="quote">
+  <div class="p-line"></div>
+  <blockquote class="big-q">"The Brain is allowed to explore because <strong>it is built to undo.</strong> Constrained file scope. Admin-gated apply. Distributed lock. Genesis snapshot. Rollback rails. This is what a governed intelligence layer actually looks like."</blockquote>
+  <p class="q-attr">— NOURI–IAERAU OS &nbsp;·&nbsp; Brain Architecture</p>
+  <div class="p-line"></div>
+</section>
+
+<!-- ══ FINAL CTA ══ -->
+<section class="s-final" id="enter">
+  <div class="f-glow"></div>
+  <div style="position:relative;z-index:1" class="rv">
+    <h2 class="f-headline">A Governed<br><em>Orchestration Engine.</em><br>Built to Undo.</h2>
+    <p class="f-body">The NOURI-IAERAU OS gives you the Brain as the execution foundation — plus BF-EW Workshop for music production, PBA for campaign modeling, and every module built going forward. One subscription, full platform access, $29/month while the user base builds.</p>
+    <a href="https://nouri-iaerau.ai/auth/login?next=%2Fpricing&utm_source=com&utm_campaign=brain_cta" class="btn-p" target="_blank" rel="noopener noreferrer" style="max-width:420px;margin:0 auto;display:block">Enter the OS — $29 / Month</a>
+    <p class="price-note">Instant access &nbsp;·&nbsp; Full Brain + all modules &nbsp;·&nbsp; Cancel anytime</p>
+    <p class="mod-note">BF-EW Workshop &nbsp;·&nbsp; PBA Module &nbsp;·&nbsp; Eye-Tech &nbsp;·&nbsp; Guest Life &nbsp;·&nbsp; All future modules</p>
+    <div class="vercel-note">
+      Note on file writes: the Brain operates in dry-run / read-only mode on Vercel serverless. File write operations require a write-capable runtime. Web research tools (AUTONOMY_WEB_TOOLS_ENABLED) disabled by default.
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="f-brand">NOURI–IAERAU OS</div>
+  <div class="f-links">
+    <a href="https://nouri-iaerau.ai/?utm_source=com&utm_campaign=brain_footer" target="_blank" rel="noopener noreferrer">Enter OS</a>
+    <a href="https://nouri-iaerau.ai/bfew" target="_blank" rel="noopener noreferrer">BF-EW Workshop</a>
+    <a href="https://nouri-iaerau.ai/pba" target="_blank" rel="noopener noreferrer">PBA Module</a>
+  </div>
+</footer>
+
+<script>
+const cur=document.getElementById("cur"),curR=document.getElementById("cur-r");
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener("mousemove",e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+"px";cur.style.top=my+"px"});
+(function l(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;curR.style.left=rx+"px";curR.style.top=ry+"px";requestAnimationFrame(l)})();
+
+// ══ HEMISPHERE DIAGRAM ══
+const canvas=document.getElementById("hemiCanvas");
+const ctx=canvas.getContext("2d");
+const NC="#a78bfa",IC="#38bdf8",PC="#78c878";
+
+const NOURI_NODES=["nouri.ts","stateStore","brain_state","brain_logs","snapshots","missions.ts","memoryStore","prefs.ts"];
+const IAERAU_NODES=["iaerau.ts","codegen","apply/route","rollback.ts","autonomy/loop","routeGuards","fs/apply","hemispheres.ts"];
+
+let W,H;
+function resize(){
+  const p=canvas.parentElement;
+  W=p.offsetWidth;H=240;
+  canvas.width=W;canvas.height=H;
+}
+
+function nodePos(side,i,total){
+  const cx=side==="n"?W*.22:W*.78;
+  const cy=H*.5;
+  const R=Math.min(W*.18,90);
+  const a=(i/total)*Math.PI*2-Math.PI/2;
+  return{x:cx+Math.cos(a)*R,y:cy+Math.sin(a)*R,cx,cy};
+}
+
+let pulses=[],lastP=0;
+function spawnPulse(ts){
+  if(ts-lastP<700)return;
+  lastP=ts;
+  const fs=Math.random()<.5?"n":"i";
+  const ts2=fs==="n"?"i":"n";
+  const fi=Math.floor(Math.random()*8);
+  const ti=Math.floor(Math.random()*8);
+  const from=nodePos(fs,fi,8),to=nodePos(ts2,ti,8);
+  pulses.push({x:from.x,y:from.y,tx:to.x,ty:to.y,t:0,c:fs==="n"?NC:IC});
+}
+
+function draw(ts){
+  ctx.clearRect(0,0,W,H);
+
+  ["n","i"].forEach(side=>{
+    const cx=side==="n"?W*.22:W*.78;
+    const cy=H*.5;
+    const R=Math.min(W*.18,90);
+    const col=side==="n"?NC:IC;
+
+    // Glow
+    const g=ctx.createRadialGradient(cx,cy,0,cx,cy,R*1.4);
+    g.addColorStop(0,side==="n"?"rgba(167,139,250,0.08)":"rgba(56,189,248,0.08)");
+    g.addColorStop(1,"transparent");
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,R*1.4,0,Math.PI*2);ctx.fill();
+
+    // Ring
+    ctx.strokeStyle=side==="n"?"rgba(167,139,250,0.2)":"rgba(56,189,248,0.2)";
+    ctx.lineWidth=1;ctx.beginPath();ctx.arc(cx,cy,R,0,Math.PI*2);ctx.stroke();
+
+    // Center label
+    ctx.font=`bold 11px JetBrains Mono,monospace`;
+    ctx.fillStyle=col;ctx.textAlign="center";ctx.globalAlpha=.9;
+    ctx.fillText(side==="n"?"NOURI":"IAERAU",cx,cy-13);ctx.globalAlpha=1;
+
+    // Center dot
+    ctx.beginPath();ctx.arc(cx,cy,5,0,Math.PI*2);ctx.fillStyle=col;ctx.globalAlpha=.85;ctx.fill();ctx.globalAlpha=1;
+
+    // Nodes
+    for(let i=0;i<8;i++){
+      const p=nodePos(side,i,8);
+      // spoke
+      ctx.strokeStyle=side==="n"?"rgba(167,139,250,0.14)":"rgba(56,189,248,0.14)";
+      ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(p.cx,p.cy);ctx.lineTo(p.x,p.y);ctx.stroke();
+      // dot
+      ctx.beginPath();ctx.arc(p.x,p.y,3.5,0,Math.PI*2);ctx.fillStyle=col;ctx.globalAlpha=.6;ctx.fill();ctx.globalAlpha=1;
+      // label
+      ctx.font=`9.5px JetBrains Mono,monospace`;
+      ctx.fillStyle=col;ctx.globalAlpha=.42;
+      ctx.textAlign=side==="n"?"right":"left";
+      const lx=side==="n"?p.x-6:p.x+6;
+      const label=side==="n"?NOURI_NODES[i]:IAERAU_NODES[i];
+      ctx.fillText(label,lx,p.y+4);ctx.globalAlpha=1;
+    }
+  });
+
+  // Event bus
+  const bx1=W*.22+Math.min(W*.18,90)+10;
+  const bx2=W*.78-Math.min(W*.18,90)-10;
+  if(bx2>bx1){
+    const bg=ctx.createLinearGradient(bx1,H*.5,bx2,H*.5);
+    bg.addColorStop(0,NC+"44");bg.addColorStop(.5,PC+"77");bg.addColorStop(1,IC+"44");
+    ctx.strokeStyle=bg;ctx.lineWidth=1.5;ctx.setLineDash([5,7]);
+    ctx.beginPath();ctx.moveTo(bx1,H*.5);ctx.lineTo(bx2,H*.5);ctx.stroke();ctx.setLineDash([]);
+    ctx.font=`9px JetBrains Mono,monospace`;ctx.fillStyle="rgba(120,200,120,0.4)";ctx.textAlign="center";
+    ctx.fillText("EVENT BUS",(bx1+bx2)/2,H*.5-9);
+  }
+
+  spawnPulse(ts);
+  pulses=pulses.filter(p=>{
+    p.t=Math.min(p.t+.013,1);
+    const x=p.x+(p.tx-p.x)*p.t;
+    const y=p.y+(p.ty-p.y)*p.t;
+    const alpha=Math.sin(p.t*Math.PI);
+    // Trail
+    const px0=p.x+(p.tx-p.x)*Math.max(0,p.t-.09);
+    const py0=p.y+(p.ty-p.y)*Math.max(0,p.t-.09);
+    ctx.beginPath();ctx.moveTo(px0,py0);ctx.lineTo(x,y);
+    ctx.strokeStyle=p.c;ctx.lineWidth=1.5;ctx.globalAlpha=alpha*.35;ctx.stroke();ctx.globalAlpha=1;
+    // Dot
+    ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fillStyle=p.c;ctx.globalAlpha=alpha*.85;ctx.fill();ctx.globalAlpha=1;
+    return p.t<1;
+  });
+
+  requestAnimationFrame(draw);
+}
+
+resize();
+window.addEventListener("resize",resize);
+requestAnimationFrame(draw);
+
+// Scroll reveal
+const obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add("vis")}),{threshold:.08});
+document.querySelectorAll(".rv").forEach(el=>obs.observe(el));
+</script>
+
+<footer class="nia-footer">
+  <div class="nia-wrap">
+    <div style="display:flex; flex-wrap:wrap; gap:12px; justify-content:space-between; align-items:center;">
+      <div>© <span id="nia-year"></span> NOURI–IAERAU. Marketing hub on .com — product OS runs on .ai.</div>
+      <div style="display:flex; gap:14px; flex-wrap:wrap;">
+        <a href="/">Hub</a>
+        <a href="/brain/">Brain</a>
+        <a href="/pba/">PBA</a>
+        <a href="/bf-ew/">BF‑EW</a>
+        <a href="https://nouri-iaerau.ai/?utm_source=com&utm_campaign=brain_nav" rel="noopener">Enter OS</a>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function(){ var y=document.getElementById('nia-year'); if(y) y.textContent = String(new Date().getFullYear()); })();
+  </script>
+</footer>
+
+</body>
+</html>

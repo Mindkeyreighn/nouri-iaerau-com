@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NOURI–IAERAU | Hub</title>
+  <meta name="description" content="Marketing hub for NOURI–IAERAU: choose Brain, PBA, or BF‑EW Workshop, then enter the OS on nouri-iaerau.ai." />
+  <link rel="canonical" href="https://nouri-iaerau.com/" />
+  
+<style id="nia-hub-style">
+:root{
+  --nia-bg:#05070d;
+  --nia-text:#dce3f0;
+  --nia-muted:#7f8ba3;
+  --nia-card:#0c1320;
+  --nia-border:#16223a;
+  --nia-accent:#6be28c;
+  --nia-accent2:#59b8ff;
+  --nia-shadow: 0 10px 30px rgba(0,0,0,.35);
+  --nia-radius: 18px;
+}
+.nia-topbar{
+  position:sticky;
+  top:0;
+  z-index:50;
+  backdrop-filter: blur(12px);
+  background: rgba(5,7,13,.72);
+  border-bottom: 1px solid var(--nia-border);
+}
+.nia-wrap{ width:min(1180px, 92%); margin:0 auto; }
+.nia-topbar-inner{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:14px 0; gap:14px;
+}
+.nia-brand{ display:flex; align-items:center; gap:12px; min-width:220px; text-decoration:none; color:var(--nia-text); }
+.nia-mark{
+  width:38px; height:38px; border-radius:12px;
+  border:1px solid var(--nia-border);
+  background:
+    radial-gradient(circle at 30% 30%, rgba(107,226,140,.45), transparent 55%),
+    radial-gradient(circle at 70% 70%, rgba(89,184,255,.35), transparent 55%),
+    linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.02));
+  box-shadow: var(--nia-shadow);
+}
+.nia-brand-title{ display:flex; flex-direction:column; line-height:1.1; }
+.nia-brand-title strong{ font-weight:650; letter-spacing:.4px; font-size:14px; }
+.nia-brand-title span{
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size:12px; color: var(--nia-muted); letter-spacing:.8px; text-transform: uppercase;
+}
+.nia-tabs{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; justify-content:center; flex:1; }
+.nia-tab{
+  display:inline-flex; align-items:center; gap:10px;
+  padding:10px 12px; border-radius:999px;
+  border:1px solid var(--nia-border);
+  background: rgba(12,19,32,.6);
+  color: var(--nia-text);
+  text-decoration:none;
+  font-size:13px; letter-spacing:.3px;
+  transition: transform .12s ease, border-color .12s ease, background .12s ease;
+}
+.nia-tab:hover{ transform: translateY(-1px); border-color: rgba(89,184,255,.55); background: rgba(12,19,32,.9); }
+.nia-tab[data-active="true"]{ border-color: rgba(107,226,140,.7); background: rgba(107,226,140,.12); }
+.nia-dot{ width:8px; height:8px; border-radius:999px; background: rgba(127,139,163,.8); }
+.nia-tab[data-active="true"] .nia-dot{ background: rgba(107,226,140,.95); }
+.nia-actions{ display:flex; align-items:center; gap:10px; min-width:240px; justify-content:flex-end; flex-wrap:wrap; }
+.nia-btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:10px;
+  padding:10px 14px; border-radius:999px;
+  text-decoration:none; font-weight:650; font-size:13px; letter-spacing:.2px;
+  border:1px solid var(--nia-border);
+  background: rgba(12,19,32,.85);
+  color: var(--nia-text);
+  transition: transform .12s ease, border-color .12s ease, background .12s ease;
+  white-space:nowrap;
+}
+.nia-btn:hover{ transform: translateY(-1px); border-color: rgba(107,226,140,.45); }
+.nia-btn.primary{ background: var(--nia-accent); color:#000; border-color: rgba(107,226,140,.8); }
+.nia-btn.primary:hover{ border-color: rgba(107,226,140,1); background:#7df0a0; }
+.nia-footer{
+  border-top:1px solid var(--nia-border);
+  margin-top: 64px;
+  padding: 28px 0 44px;
+  color: var(--nia-muted);
+  font-size: 13px;
+}
+.nia-footer a{ color: rgba(220,227,240,.9); text-decoration:none; border-bottom:1px solid rgba(220,227,240,.25); }
+.nia-footer a:hover{ border-bottom-color: rgba(107,226,140,.8); }
+@media (prefers-reduced-motion: reduce){
+  .nia-tab, .nia-btn{ transition:none !important; }
+  .nia-tab:hover, .nia-btn:hover{ transform:none !important; }
+}
+@media (max-width: 520px){
+  .nia-topbar-inner{ padding:12px 0; }
+  .nia-brand{ min-width:auto; }
+  .nia-actions{ min-width:auto; }
+}
+</style>
+
+  <style>
+    body{ margin:0; font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; background: var(--nia-bg); color: var(--nia-text); line-height:1.55; }
+    body::before{ content:""; position:fixed; inset:0; background-image: linear-gradient(#0c1324 1px, transparent 1px), linear-gradient(90deg,#0c1324 1px, transparent 1px); background-size:40px 40px; opacity:.22; z-index:-1; pointer-events:none; }
+  </style>
+</head>
+<body>
+
+<header class="nia-topbar">
+  <div class="nia-wrap nia-topbar-inner">
+    <a class="nia-brand" href="/" aria-label="NOURI–IAERAU marketing hub home">
+      <div class="nia-mark" aria-hidden="true"></div>
+      <div class="nia-brand-title">
+        <strong>NOURI–IAERAU</strong>
+        <span>.COM — Modules</span>
+      </div>
+    </a>
+    <nav class="nia-tabs" aria-label="Landing tabs">
+      <a class="nia-tab" href="/" data-tab="hub" data-active="true"><span class="nia-dot" aria-hidden="true"></span>Hub</a>
+      <a class="nia-tab" href="/brain/" data-tab="brain" data-active="false"><span class="nia-dot" aria-hidden="true"></span>Brain</a>
+      <a class="nia-tab" href="/pba/" data-tab="pba" data-active="false"><span class="nia-dot" aria-hidden="true"></span>PBA</a>
+      <a class="nia-tab" href="/bf-ew/" data-tab="bfew" data-active="false"><span class="nia-dot" aria-hidden="true"></span>BF‑EW Workshop</a>
+    </nav>
+    <div class="nia-actions">
+      <a class="nia-btn" href="https://nouri-iaerau.ai/auth/login?next=%2Fpricing&utm_source=com&utm_campaign=hub_nav" rel="noopener">Pricing</a>
+      <a class="nia-btn primary" href="https://nouri-iaerau.ai/?utm_source=com&utm_campaign=hub_nav" rel="noopener">Enter OS</a>
+    </div>
+  </div>
+</header>
+
+
+<main class="nia-wrap" style="padding:56px 0 10px;">
+  <section style="padding: 10px 0 22px;">
+    <h1 style="margin:0 0 12px; font-size:clamp(34px,4.8vw,60px); letter-spacing:.6px; line-height:1.05;">
+      Choose your entry point.<br/><span style="color:var(--nia-accent);">Same OS. Different intent.</span>
+    </h1>
+    <p style="margin:0; color:var(--nia-muted); font-size:clamp(15px,2vw,18px); max-width:920px;">
+      This .com site hosts focused landing pages for Brain, PBA, and BF‑EW Workshop. When visitors are ready,
+      every “Enter OS / Pricing” action routes into the live OS on <b>nouri-iaerau.ai</b>. The .ai product repo stays untouched.
+    </p>
+
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap:12px; margin-top:18px;">
+      <div style="border:1px solid var(--nia-border); background: rgba(10,17,31,.65); border-radius: var(--nia-radius); padding:14px 14px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; font-size:12.5px;">
+        <b style="color:var(--nia-accent2);">Separation:</b> marketing on .com, runtime OS on .ai
+      </div>
+      <div style="border:1px solid var(--nia-border); background: rgba(10,17,31,.65); border-radius: var(--nia-radius); padding:14px 14px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; font-size:12.5px;">
+        <b style="color:var(--nia-accent2);">Clarity:</b> users self‑segment by interest
+      </div>
+      <div style="border:1px solid var(--nia-border); background: rgba(10,17,31,.65); border-radius: var(--nia-radius); padding:14px 14px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; font-size:12.5px;">
+        <b style="color:var(--nia-accent2);">Control:</b> iterate landings without risking production
+      </div>
+      <div style="border:1px solid var(--nia-border); background: rgba(10,17,31,.65); border-radius: var(--nia-radius); padding:14px 14px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; font-size:12.5px;">
+        <b style="color:var(--nia-accent2);">Attribution:</b> clean UTMs per module funnel
+      </div>
+    </div>
+  </section>
+
+  <section aria-label="Landing selectors" style="padding: 18px 0 8px;">
+    <div style="display:grid; grid-template-columns: repeat(12, 1fr); gap:18px;">
+      <!-- Brain -->
+      <article style="grid-column: span 12; border:1px solid var(--nia-border); background: rgba(12,19,32,.85); border-radius: calc(var(--nia-radius) + 4px); padding:22px; box-shadow: var(--nia-shadow); position:relative; overflow:hidden;">
+        <h2 style="margin:0 0 6px; font-size:22px; letter-spacing:.4px;">Brain</h2>
+        <div style="font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; font-size:12px; color: rgba(220,227,240,.85); border:1px solid var(--nia-border); background: rgba(5,7,13,.55); display:inline-flex; gap:8px; align-items:center; padding:6px 10px; border-radius:999px;">
+          <span style="width:7px; height:7px; border-radius:99px; background: rgba(127,139,163,.85);" aria-hidden="true"></span>
+          Autonomy • Governance • Rollback
+        </div>
+        <p style="margin:12px 0 0; color:var(--nia-muted); max-width:920px;">
+          Deep introduction to the OS Brain: mission loop, constraints, kill switches, audit logs, snapshots, and rollback primitives.
+        </p>
+        <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:14px;">
+          <a class="nia-btn" href="/brain/">Open Brain landing</a>
+          <a class="nia-btn primary" href="https://nouri-iaerau.ai/?utm_source=com&utm_campaign=brain_hub" rel="noopener">Enter OS</a>
+        </div>
+      </article>
+
+      <!-- PBA -->
+      <article style="grid-column: span 12; border:1px solid var(--nia-border); background: rgba(12,19,32,.85); border-radius: calc(var(--nia-radius) + 4px); padding:22px; box-shadow: var(--nia-shadow); position:relative; overflow:hidden;">
+        <h2 style="margin:0 0 6px; font-size:22px; letter-spacing:.4px;">PBA</h2>
+        <div style="font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; font-size:12px; color: rgba(220,227,240,.85); border:1px solid var(--nia-border); background: rgba(5,7,13,.55); display:inline-flex; gap:8px; align-items:center; padding:6px 10px; border-radius:999px;">
+          <span style="width:7px; height:7px; border-radius:99px; background: rgba(127,139,163,.85);" aria-hidden="true"></span>
+          Signals • Regimes • Layered Instability
+        </div>
+        <p style="margin:12px 0 0; color:var(--nia-muted); max-width:920px;">
+          Perception‑driven signal lab for ad systems: instability scalars, regime detection, hysteresis, and telemetry.
+        </p>
+        <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:14px;">
+          <a class="nia-btn" href="/pba/">Open PBA landing</a>
+          <a class="nia-btn primary" href="https://nouri-iaerau.ai/?utm_source=com&utm_campaign=pba_hub" rel="noopener">Enter OS</a>
+        </div>
+      </article>
+
+      <!-- BF‑EW -->
+      <article style="grid-column: span 12; border:1px solid var(--nia-border); background: rgba(12,19,32,.85); border-radius: calc(var(--nia-radius) + 4px); padding:22px; box-shadow: var(--nia-shadow); position:relative; overflow:hidden;">
+        <h2 style="margin:0 0 6px; font-size:22px; letter-spacing:.4px;">BF‑EW Workshop</h2>
+        <div style="font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; font-size:12px; color: rgba(220,227,240,.85); border:1px solid var(--nia-border); background: rgba(5,7,13,.55); display:inline-flex; gap:8px; align-items:center; padding:6px 10px; border-radius:999px;">
+          <span style="width:7px; height:7px; border-radius:99px; background: rgba(127,139,163,.85);" aria-hidden="true"></span>
+          Music • Prompt Architecture • Echo Weaving
+        </div>
+        <p style="margin:12px 0 0; color:var(--nia-muted); max-width:920px;">
+          Beat Fracturing – Echo Weaving: archetypes, constraint logic, echo design, and exportable prompt packs.
+        </p>
+        <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:14px;">
+          <a class="nia-btn" href="/bf-ew/">Open BF‑EW landing</a>
+          <a class="nia-btn primary" href="https://nouri-iaerau.ai/?utm_source=com&utm_campaign=bfew_hub" rel="noopener">Enter OS</a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <style>
+    @media (min-width: 980px){
+      main section[aria-label="Landing selectors"] > div { gap:18px; }
+      main section[aria-label="Landing selectors"] article { grid-column: span 4 !important; }
+    }
+  </style>
+</main>
+
+
+<footer class="nia-footer">
+  <div class="nia-wrap">
+    <div style="display:flex; flex-wrap:wrap; gap:12px; justify-content:space-between; align-items:center;">
+      <div>© <span id="nia-year"></span> NOURI–IAERAU. Marketing hub on .com — product OS runs on .ai.</div>
+      <div style="display:flex; gap:14px; flex-wrap:wrap;">
+        <a href="/">Hub</a>
+        <a href="/brain/">Brain</a>
+        <a href="/pba/">PBA</a>
+        <a href="/bf-ew/">BF‑EW</a>
+        <a href="https://nouri-iaerau.ai/?utm_source=com&utm_campaign=hub_nav" rel="noopener">Enter OS</a>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function(){ var y=document.getElementById('nia-year'); if(y) y.textContent = String(new Date().getFullYear()); })();
+  </script>
+</footer>
+
+</body>
+</html>
